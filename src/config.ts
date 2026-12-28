@@ -1,0 +1,31 @@
+// Tout ce qui peut changer est ici, et seulement ici.
+// Les valeurs entre crochets restent à compléter : `npm run ready` les signale.
+export const SITE = {
+  name: 'ETAL',
+  tagline: 'Ta boutique, bien tenue.',
+  description: 'Ventes, stock, caisse et crédits clients de ta boutique de quartier, depuis ton téléphone.',
+
+  /** Sans https:// ni barre oblique. Exemple : exemple.com */
+  domain: '[DOMAINE À COMPLÉTER]',
+  price: '[PRIX À COMPLÉTER]',
+
+  /** Format international, avec les espaces à afficher. */
+  phone: '+221 77 142 52 49',
+  email: 'adamafalloudabo@gmail.com',
+
+  /** Fichier vidéo dans public/, par exemple '/video.mp4'. Vide : la section n'existe pas. */
+  video: '',
+
+  company: 'SANKORA HAUSS',
+  ninea: '[NINEA]',
+  address: '[ADRESSE]',
+  host: '[HÉBERGEUR]',
+  retention: '[DURÉE À COMPLÉTER]',
+};
+
+export const domainReady = !SITE.domain.startsWith('[');
+export const siteUrl = domainReady ? `https://${SITE.domain}` : undefined;
+
+const digits = SITE.phone.replace(/\D/g, '');
+export const telUrl = `tel:+${digits}`;
+export const whatsappUrl = (text: string) => `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;

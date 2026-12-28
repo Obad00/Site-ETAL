@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, telUrl } from '../config';
+---
+<Base title={`Mentions légales — ${SITE.name}`} description="Qui édite et qui héberge le site ETAL.">
+  <div class="wrap legal">
+    <h1>Mentions légales</h1>
+    <h2>Éditeur du site</h2>
+    <p>{SITE.company}</p>
+    <p>NINEA : {SITE.ninea}</p>
+    <p>Adresse : {SITE.address}</p>
+    <p>Téléphone : <a href={telUrl}>{SITE.phone}</a></p>
+    <p>E-mail : <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    <h2>Hébergeur</h2>
+    <p>{SITE.host}</p>
+    <h2>Images</h2>
+    <p>La boutique, les articles et les montants visibles sur les images sont des exemples.</p>
+  </div>
+</Base>

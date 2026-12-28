@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { SITE, domainReady, siteUrl } from '../config';
+
+interface Props { title: string; description?: string; home?: boolean }
+const { title, description = SITE.description, home = false } = Astro.props;
+const canonical = siteUrl && new URL(Astro.url.pathname, siteUrl).href;
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0E5A3C" />
+    {/* Sans domaine définitif, Google ne doit rien garder. */}
+    {!domainReady && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_SN" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {/* WhatsApp exige une adresse complète pour l'image. */}
+    {siteUrl && <meta property="og:image" content={`${siteUrl}/partage.png`} />}
+    {siteUrl && <meta property="og:image:width" content="1200" />}
+    {siteUrl && <meta property="og:image:height" content="630" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">Aller au contenu</a>
+    <div class="awning" aria-hidden="true"></div>
+    <header class="wrap top">
+      {home ? <Logo class="logo" /> : <a href="/" aria-label="ETAL, retour à l'accueil"><Logo class="logo" /></a>}
+      {home && <a class="top-link" href="#contact">Contact</a>}
+    </header>
+    <main id="contenu"><slot /></main>
+    <footer>
+      <div class="wrap foot">
+        <p>ETAL, un produit {SITE.company}</p>
+        <nav aria-label="Informations légales">
+          <a href="/mentions-legales/">Mentions légales</a>
+          <a href="/confidentialite/">Confidentialité</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

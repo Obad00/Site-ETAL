@@ -1,0 +1,80 @@
+@font-face {
+  font-family: 'Inter';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+}
+
+/* Mêmes couleurs que l'app (boutik/src/index.css). */
+:root {
+  --canvas: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #10201A;
+  --ink-soft: #52635B;
+  --green: #0E5A3C;
+  --green-light: #17694A;
+  --green-soft: #E3F1E9;
+  --yellow: #FFC02E;
+  --red: #B3261E;
+  --border: #DDE5E1;
+  --border-strong: #83938B;
+  --radius: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 1.0625rem/1.6 'Inter', system-ui, sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 11vw, 4.5rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
+h2 { font-size: clamp(1.75rem, 6.5vw, 2.5rem); font-weight: 800; }
+h3 { font-size: 1.125rem; font-weight: 700; }
+ul, ol { list-style: none; }
+a { color: var(--green); }
+img, svg { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+
+.wrap { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: 1.25rem; }
+section { padding-block: 3.5rem; }
+.white { background: var(--surface); border-block: 1px solid var(--border); }
+.lead { color: var(--ink-soft); font-size: 1.125rem; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 2; background: var(--surface); padding: .75rem 1rem; }
+
+/* L'auvent du logo, en haut de chaque page. */
+.awning {
+  height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='34'%3E%3Cpath fill='%230E5A3C' d='M0 0h32v18a16 16 0 0 1-32 0z'/%3E%3Cpath fill='%23FFC02E' d='M32 0h32v18a16 16 0 0 1-32 0z'/%3E%3C/svg%3E") repeat-x center top;
+}
+.top { display: flex; align-items: center; justify-content: space-between; padding-block: 1.25rem .5rem; }
+.logo { height: 34px; width: auto; }
+.top-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .5rem; margin-right: -.5rem; font-weight: 600; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .625rem;
+  min-height: 56px; padding: .75rem 1.5rem; width: 100%;
+  border: 0; border-radius: var(--radius); background: var(--green); color: #fff;
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.button:hover { background: var(--green-light); }
+.text-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-weight: 600; text-underline-offset: 4px; }
+
+footer { border-top: 1px solid var(--border); background: var(--surface); font-size: .9375rem; }
+.foot { padding-block: 1.75rem; display: flex; flex-direction: column; gap: .5rem; }
+.foot nav { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Pages légales */
+.legal { max-width: 44rem; padding-block: 2rem 4rem; }
+.legal h1 { font-size: clamp(2rem, 8vw, 2.75rem); margin-bottom: 1.5rem; }
+.legal h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+.legal ul { list-style: disc; padding-left: 1.25rem; }
+.legal li + li, .legal p + p, .legal p + ul, .legal ul + p { margin-top: .75rem; }
+
+@media (min-width: 48rem) {
+  section { padding-block: 5.5rem; }
+  .button { width: auto; }
+  .foot { flex-direction: row; align-items: center; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

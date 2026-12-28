@@ -1,0 +1,229 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { SITE, telUrl, whatsappUrl } from '../config';
+import sale from '../assets/vente.png';
+
+const hello = 'Bonjour, je veux en savoir plus sur ETAL.';
+
+const steps = [
+  { title: 'Vendre', text: 'Touche les articles. ETAL fait le total et baisse le stock.' },
+  { title: 'Noter le crédit', text: 'Choisis le client. Sa dette est à jour, et chaque remboursement aussi.' },
+  { title: 'Compter la caisse', text: 'Vois les entrées, les sorties et le solde du jour. Compare avec ton tiroir.' },
+];
+
+const features = [
+  ['Vente', 'Au comptant ou à crédit.'],
+  ['Ticket', 'À l’écran, ou imprimé en 58 mm avec une imprimante compatible.'],
+  ['Stock', 'Alerte quand un produit baisse, et réapprovisionnement.'],
+  ['Caisse', 'Entrées et sorties, avec le motif.'],
+  ['Crédits', 'Qui te doit, combien, et ses remboursements.'],
+  ['Historique', 'Tes ventes, jour par jour.'],
+  ['Sécurité', 'Un code secret pour la boutique, un code PIN pour les réglages.'],
+];
+
+const questions = [
+  { q: 'Comment je commence ?', a: ['Écris-nous sur WhatsApp. On crée ta boutique et on t’aide à installer ETAL.'] },
+  { q: 'Faut-il un ordinateur ?', a: ['Non. Un téléphone suffit. ETAL marche aussi sur ordinateur.'] },
+  { q: 'Faut-il Internet ?', a: ['Oui. Il faut une connexion pour enregistrer une vente.'] },
+  { q: 'Faut-il une imprimante ?', a: ['Non. Le ticket s’affiche à l’écran.'] },
+  { q: 'Puis-je imprimer en Bluetooth ?', a: ['Oui, avec Chrome ou Edge et une imprimante compatible. Pas sur iPhone.'] },
+  { q: 'Et si je perds mon téléphone ?', a: ['Tes données ne sont pas dans le téléphone. Connecte-toi sur un autre, puis déconnecte l’ancien.'] },
+  { q: 'Mes employés peuvent-ils l’utiliser ?', a: ['Oui. Les réglages et les prix restent protégés par ton code PIN.'] },
+  {
+    q: 'Qui voit mes chiffres ?',
+    a: [
+      'Toi, et ceux à qui tu donnes ton code secret. Les autres boutiques ne voient rien.',
+      'L’équipe ETAL voit le total de tes ventes, pas tes clients dans ses écrans. Pour une panne, nos techniciens peuvent accéder au serveur.',
+    ],
+    link: true,
+  },
+];
+---
+<Base title={`${SITE.name} — ${SITE.tagline}`} home>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Ta boutique, bien&nbsp;tenue.</h1>
+        <p class="lead">Note tes ventes, suis ton stock, ta caisse et les crédits de tes clients. Tout se fait depuis ton téléphone.</p>
+        <div class="actions">
+          <WhatsAppButton text={hello}>Écrire sur WhatsApp</WhatsAppButton>
+          <a class="text-link" href="#gestes">Voir comment ça marche</a>
+        </div>
+      </div>
+      <Image src={sale} widths={[320, 480, 640, 780]} sizes="(min-width: 48rem) 340px, min(78vw, 320px)" format="webp" quality={72} loading="eager" fetchpriority="high" class="phone"
+        alt="Écran de vente d’ETAL : des articles avec leur prix et leur stock, un panier à 2 600 FCFA et le bouton Encaisser. Boutique d’exemple." />
+    </div>
+  </section>
+
+  <section class="white">
+    <div class="wrap split">
+      <h2>Le cahier, ça dépanne. Mais…</h2>
+      <ul class="notebook">
+        <li>Une page se perd, et la dette avec.</li>
+        <li>Le soir, tu ne sais plus d’où vient l’argent de la caisse.</li>
+        <li>Tu vois qu’un produit manque quand le client le demande.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="gestes">
+    <div class="wrap">
+      <h2>Trois gestes, chaque jour</h2>
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li>
+            <span class="num" aria-hidden="true">{i + 1}</span>
+            <div><h3>{s.title}</h3><p>{s.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="white">
+    <div class="wrap split">
+      <h2>Ce que tu as dans ETAL</h2>
+      <dl class="features">
+        {features.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  {SITE.video && (
+    <section>
+      <div class="wrap">
+        <h2>ETAL en vidéo</h2>
+        <video class="video" src={SITE.video} controls preload="none" playsinline></video>
+      </div>
+    </section>
+  )}
+
+  <section>
+    <div class="wrap price">
+      <h2>Un prix simple</h2>
+      <p class="amount">{SITE.price}</p>
+      <p class="lead">Écris-nous, on t’explique tout avant de commencer.</p>
+      <WhatsAppButton text="Bonjour, je veux connaître le prix d’ETAL.">Demander sur WhatsApp</WhatsAppButton>
+    </div>
+  </section>
+
+  <section class="white">
+    <div class="wrap split">
+      <h2>Questions fréquentes</h2>
+      <div class="faq">
+        {questions.map(({ q, a, link }) => (
+          <details>
+            <summary>{q}</summary>
+            {a.map((text) => <p>{text}</p>)}
+            {link && <p><a href="/confidentialite/">Tout le détail : Confidentialité</a></p>}
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap split">
+      <div>
+        <h2>On en parle ?</h2>
+        <dl class="direct">
+          <div><dt>WhatsApp et téléphone</dt><dd><a href={telUrl}>{SITE.phone}</a></dd></div>
+          <div><dt>E-mail</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+        </dl>
+      </div>
+      <div class="card">
+        {/* Affiché par le script. Sans JavaScript, le bouton plus bas ouvre WhatsApp avec le même message à remplir. */}
+        <form id="form" hidden data-url={whatsappUrl('')}>
+          <p>Remplis ces lignes. WhatsApp s’ouvre avec ton message déjà écrit.</p>
+          <label>Ton nom <input name="nom" autocomplete="name" required maxlength="80" /></label>
+          <label>Ta boutique <input name="boutique" autocomplete="organization" required maxlength="80" /></label>
+          <label>Ton quartier <input name="quartier" autocomplete="address-level3" required maxlength="80" /></label>
+          <button class="button" type="submit">Ouvrir WhatsApp</button>
+          <p class="note">Ce site ne garde pas ces informations.</p>
+        </form>
+        <div id="no-script">
+          <p>Écris-nous avec ton nom, ta boutique et ton quartier.</p>
+          <WhatsAppButton text={`${hello}\nNom : \nBoutique : \nQuartier : `}>Ouvrir WhatsApp</WhatsAppButton>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#form')!;
+  form.hidden = false;
+  document.querySelector<HTMLElement>('#no-script')!.hidden = true;
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = (name: string) => String(new FormData(form).get(name)).trim();
+    const text = `Bonjour, je veux en savoir plus sur ETAL.\nNom : ${value('nom')}\nBoutique : ${value('boutique')}\nQuartier : ${value('quartier')}`;
+    location.href = form.dataset.url + encodeURIComponent(text);
+  });
+</script>
+
+<style>
+  .hero { padding-block: 1.5rem 3.5rem; }
+  .hero-grid { display: grid; gap: 2.5rem; }
+  .hero-text { display: grid; gap: 1.25rem; }
+  .actions { display: grid; gap: .5rem; margin-top: .25rem; }
+  .phone { width: min(78vw, 320px); height: auto; margin-inline: auto; border-radius: 22px; border: 6px solid var(--ink); background: var(--ink); }
+
+  .split { display: grid; gap: 1.75rem; }
+
+  /* Une page de cahier : lignes et marge rouge. */
+  .notebook { border: 1px solid var(--border-strong); border-radius: 4px; background: linear-gradient(to right, transparent 2.25rem, #D9857F 2.25rem calc(2.25rem + 1.5px), transparent 0) var(--surface); font-size: 1.125rem; }
+  .notebook li { padding: 1rem 1rem 1rem 3.25rem; line-height: 1.5; }
+  .notebook li + li { border-top: 1px solid #BFD0DC; }
+
+  .steps { display: grid; gap: 1.75rem; margin-top: 2rem; }
+  .steps li { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; align-items: start; }
+  .num { display: grid; place-items: center; height: 4rem; padding-bottom: .5rem; background: var(--green); color: #fff; font-size: 1.75rem; font-weight: 800; border-radius: 0 0 1.75rem 1.75rem; }
+  .steps li:nth-child(2) .num { background: var(--yellow); color: var(--ink); }
+  .steps h3 { font-size: 1.375rem; margin-bottom: .375rem; }
+  .steps p { color: var(--ink-soft); }
+
+  .features > div { padding-block: .875rem; border-top: 1px solid var(--border); }
+  .features > div:last-child { border-bottom: 1px solid var(--border); }
+  .features dt { font-weight: 700; }
+  .features dd { color: var(--ink-soft); }
+
+  .video { width: 100%; margin-top: 1.5rem; border-radius: var(--radius); background: var(--ink); aspect-ratio: 16 / 9; }
+
+  .price { display: grid; gap: 1rem; justify-items: start; }
+  .amount { font-size: clamp(1.75rem, 8vw, 3.25rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--green); }
+
+  .faq details { border-top: 1px solid var(--border); }
+  .faq details:last-child { border-bottom: 1px solid var(--border); }
+  .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding-block: .75rem; font-weight: 600; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; font-size: 1.625rem; font-weight: 400; line-height: 1; color: var(--green); }
+  .faq [open] summary::after { content: '–'; }
+  .faq p { color: var(--ink-soft); padding-bottom: 1rem; max-width: 38rem; }
+
+  .direct { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .direct dt { color: var(--ink-soft); font-size: .9375rem; }
+  .direct a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; overflow-wrap: anywhere; }
+  .card { padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .card form, .card #no-script { display: grid; gap: 1rem; }
+  .card label { display: grid; gap: .375rem; font-weight: 600; }
+  .card input { width: 100%; min-height: 52px; padding: .75rem 1rem; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
+  .note { font-size: .9375rem; color: var(--ink-soft); }
+
+  @media (min-width: 48rem) {
+    .hero { padding-block: 3rem 5.5rem; }
+    .hero-grid { grid-template-columns: 1.25fr 1fr; align-items: center; gap: 4rem; }
+    .hero-text { gap: 1.5rem; }
+    .lead { max-width: 30rem; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
+    .phone { width: 340px; }
+    .split { grid-template-columns: 1fr 1.4fr; gap: 4rem; align-items: start; }
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 3rem; }
+    .steps li { grid-template-columns: 1fr; }
+    .num { width: 3.5rem; }
+    .card { padding: 2rem; }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+---
+<Base title={`Confidentialité — ${SITE.name}`} description="Ce que le site et l’application ETAL gardent, et qui peut le voir.">
+  <div class="wrap legal">
+    <h1>Confidentialité</h1>
+    <p>Cette page dit ce que nous gardons, et qui peut le voir.</p>
+
+    <h2>Sur ce site</h2>
+    <p>Le site ne pose pas de cookie et ne mesure pas les visites. Le formulaire prépare un message : il n’est ni envoyé ni gardé par le site. C’est toi qui l’envoies, avec WhatsApp.</p>
+    <p>Comme pour tout site, l’hébergeur ({SITE.host}) reçoit des informations techniques, comme ton adresse IP.</p>
+
+    <h2>Dans l’application</h2>
+    <p>ETAL garde ce qu’il faut pour tenir ta boutique :</p>
+    <ul>
+      <li>le nom, l’adresse et le téléphone de la boutique ;</li>
+      <li>tes articles, ton stock, tes ventes et ta caisse ;</li>
+      <li>le nom de tes clients, leur téléphone si tu l’écris, leurs dettes et leurs remboursements ;</li>
+      <li>le type des téléphones connectés, leur dernière utilisation et les actions de sécurité.</li>
+    </ul>
+    <p>Ton code secret et ton code PIN sont transformés avant d’être gardés. Nous ne pouvons pas les lire.</p>
+
+    <h2>Qui peut voir tes données</h2>
+    <ul>
+      <li><strong>Toi</strong>, et les personnes à qui tu donnes ton code secret.</li>
+      <li><strong>L’équipe ETAL</strong>, sur ses écrans : les informations et le code de ta boutique, le total et le nombre de tes ventes, la date de la dernière. Elle voit aussi des totaux pour toutes les boutiques réunies, dont les dettes et la valeur du stock. Ces écrans ne montrent ni tes clients, ni le détail de tes ventes.</li>
+      <li><strong>Les personnes qui gèrent le serveur</strong> peuvent accéder à toutes les données, par exemple pour réparer une panne ou faire une sauvegarde.</li>
+    </ul>
+    <p>Pour aider une boutique bloquée, l’équipe ETAL peut aussi déconnecter les téléphones et créer un code d’activation. Ce code permet de choisir un nouveau code secret, donc d’entrer dans la boutique. Chaque action de ce type est notée, et tu peux la voir dans l’application.</p>
+    <p>Les autres boutiques ne voient pas tes données.</p>
+
+    <h2>Combien de temps</h2>
+    <p>{SITE.retention}</p>
+
+    <h2>Tes demandes</h2>
+    <p>Pour voir, corriger ou faire supprimer des données, écris à <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+  </div>
+</Base>
