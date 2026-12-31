@@ -1,0 +1,83 @@
+---
+import Phone from './Phone.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import { SITE, telUrl, whatsappUrl } from '../config';
+interface Props { hello: string }
+const { hello } = Astro.props;
+---
+<section id="contact">
+  <div class="lane grid">
+    <div class="order">
+      <h2>On en parle ?</h2>
+      <div class="slip">
+        <p class="head">Bon de commande</p>
+        {/* Affiché par le script. Sans JavaScript, le bouton plus bas ouvre WhatsApp avec le même message à remplir. */}
+        <form id="form" hidden data-url={whatsappUrl('')} data-hello={hello}>
+          <label><span>Ton nom</span><input name="nom" autocomplete="name" enterkeyhint="next" required maxlength="80" /></label>
+          <label><span>Ta boutique</span><input name="boutique" autocomplete="organization" enterkeyhint="next" required maxlength="80" /></label>
+          <label><span>Ton quartier</span><input name="quartier" autocomplete="address-level3" enterkeyhint="done" required maxlength="80" /></label>
+          <button class="button" type="submit">Ouvrir WhatsApp</button>
+          <p>Remplis ces lignes. WhatsApp s’ouvre avec ton message déjà écrit.</p>
+          <p class="note">Ce site ne garde pas ces informations.</p>
+        </form>
+        <div id="no-script">
+          <p>Écris-nous avec ton nom, ta boutique et ton quartier.</p>
+          <WhatsAppButton text={`${hello}\nNom : \nBoutique : \nQuartier : `}>Ouvrir WhatsApp</WhatsAppButton>
+        </div>
+      </div>
+      <dl>
+        <div><dt>WhatsApp et téléphone</dt><dd><a href={telUrl}>{SITE.phone}</a></dd></div>
+        <div><dt>E-mail</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+      </dl>
+    </div>
+    <figure>
+      <figcaption><b>Aperçu</b> Rien n’est envoyé tant que tu n’as pas validé dans WhatsApp.</figcaption>
+      <Phone title="Ton message">
+        <p class="bubble" id="preview">{`${hello}\nNom : \nBoutique : \nQuartier : `}</p>
+      </Phone>
+    </figure>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#form')!, preview = document.querySelector('#preview')!;
+  form.hidden = false;
+  document.querySelector<HTMLElement>('#no-script')!.hidden = true;
+
+  // L'aperçu et le vrai message viennent de la même fonction : ils sont toujours identiques.
+  const message = () => {
+    const data = new FormData(form), value = (name: string) => String(data.get(name)).trim();
+    return `${form.dataset.hello}\nNom : ${value('nom')}\nBoutique : ${value('boutique')}\nQuartier : ${value('quartier')}`;
+  };
+  const show = () => { preview.textContent = message(); };
+  form.addEventListener('input', show);
+  show();
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    location.href = form.dataset.url + encodeURIComponent(message());
+  });
+</script>
+
+<style>
+  section { background: var(--yellow); color: var(--ink); padding-block: 3.5rem 5.5rem; border-top: 10px solid #FFD776; }
+  .grid { display: grid; gap: 2.5rem; }
+  .slip { margin-top: 1.25rem; padding: 1.5rem 1rem 1.25rem; background: #fff; --cut: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%; -webkit-mask: var(--cut); mask: var(--cut); }
+  .head { padding-bottom: .625rem; border-bottom: 2px dashed #A9B4AE; font: 400 1.25rem/1.2 var(--title); }
+  form { display: grid; } #no-script { display: grid; gap: 1rem; padding-top: 1rem; }
+  /* Une ligne par champ : les trois champs et le bouton tiennent au-dessus du clavier. */
+  label { display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid #83938B; font-weight: 600; }
+  label span { flex: none; width: 6.625rem; }
+  input { flex: 1; width: 100%; min-width: 0; height: 50px; padding: 0 .5rem; border: 0; border-radius: 4px; background: #F3F7F4; color: inherit; font: 400 1.0625rem 'Inter', sans-serif; scroll-margin: 7rem; }
+  input:focus { outline: 3px solid var(--green); outline-offset: -3px; }
+  .button { margin: .75rem 0; }
+  .note { margin-top: .25rem; font-size: 1rem; color: var(--ink-soft); }
+  dl { display: grid; gap: .75rem; margin-top: 1.5rem; } dl a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+  section :global(:focus-visible) { outline-color: var(--ink); }
+  figure { margin: 0; display: grid; justify-items: center; align-content: start; gap: 1rem; }
+  figcaption { max-width: 20rem; text-align: center; } figcaption b { display: block; font: 400 1.5rem/1.2 var(--title); }
+  figure :global(.phone) { --pw: 270px; --ph: 270px; }
+  figure :global(.ph-body) { background: #E8EFEA; }
+  .bubble { align-self: flex-end; max-width: 100%; padding: .625rem .75rem; border-radius: 12px 12px 2px 12px; background: #CDEFD9; font-size: 1rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+  @media (max-width: 22rem) { label span { width: 6rem; } }
+  @media (min-width: 48rem) { section { padding-block: 5.5rem; } .grid { grid-template-columns: minmax(0, 1fr) 19rem; gap: clamp(2rem, 6vw, 5rem); } .slip { padding: 2rem 1.75rem 1.5rem; } .button { justify-self: start; } dl { grid-auto-flow: column; justify-content: start; gap: 2.5rem; } figure { align-self: center; } figure :global(.phone) { --ph: 340px; } }
+</style>

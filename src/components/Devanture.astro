@@ -1,0 +1,376 @@
+---
+import WhatsAppButton from './WhatsAppButton.astro';
+import Produits from './Produits.astro';
+import Phone from './Phone.astro';
+import { PRODUCTS, SAMPLE, format, receipt } from '../lib/sale';
+interface Props { hello: string }
+const { hello } = Astro.props;
+const sample = receipt(SAMPLE);
+const lead = 'Note tes ventes, suis ton stock, ta caisse et les crédits de tes clients. Tout se fait depuis ton téléphone.';
+---
+<section class="shop" id="devanture">
+  <Produits />
+  <div class="wrap sign">
+    <h1><span>Ta boutique, </span><span>bien tenue.</span></h1>
+    <p class="wide">{lead}</p>
+    <div class="actions">
+      <WhatsAppButton text={hello}>Écrire sur WhatsApp</WhatsAppButton>
+      <a class="text-link wide" href="#gestes">Voir comment ça marche</a>
+    </div>
+  </div>
+
+  <div class="sale" id="sale" role="group" aria-label="Vente d’essai">
+    <div class="inside">
+      <div class="cue js-only">
+        <p id="cue">À toi : touche un produit.</p>
+        <button type="button" id="stop" hidden>Arrêter</button>
+      </div>
+      <ul class="shelf">
+        {PRODUCTS.map((p, i) => (
+          <li style={`--i:${i}`}>
+            <svg class="item" aria-hidden="true"><use href={`#p-${p.id}`} /></svg>
+            <p class="tag"><span>{p.name}<span class="per">{p.unit ? `, ${p.per}` : ''}</span></span> <b>{format(p.price)} F</b></p>
+            {/* Affiché par le script : sans lui, le produit n'est pas un faux bouton. */}
+            <button type="button" class="js-only add" data-add={p.id} aria-label={`Ajouter : ${p.name}, ${format(p.price)} francs ${p.per}`}></button>
+          </li>
+        ))}
+      </ul>
+      <ul class="slots js-only" aria-label="Sur le comptoir">
+        {PRODUCTS.map((p) => (
+          <li>
+            <button type="button" data-less={p.id} aria-label={`Retirer : ${p.name}`}>
+              <svg class="item" aria-hidden="true"><use href={`#p-${p.id}`} /></svg>
+              <span class="count" aria-hidden="true">1</span><i aria-hidden="true"></i>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="desk">
+        <Phone tab="vente" title="Vente" class="till">
+          <ul class="ph-rows" id="cart" aria-label="Panier">
+            {sample.lines.map((l) => <li><span>{l.name}</span><b>{format(l.total)}</b></li>)}
+          </ul>
+          <p class="empty js-only" id="empty">Panier vide</p>
+          <p class="total"><span>Total</span> <b><span id="total">{format(sample.total)}</span>&nbsp;FCFA</b></p>
+          <button type="button" id="pay" class="js-only" disabled>Encaisser</button>
+        </Phone>
+        <div class="printer">
+          <div class="paper">
+            <div class="ticket" id="ticket">
+              <p class="shop-name">Boutique d’exemple</p>
+              <ul id="lines">
+                {sample.lines.map((l) => <li><span>{l.name}<small>{l.detail}</small></span><b>{format(l.total)}</b></li>)}
+              </ul>
+              <p class="sum"><span>Total</span><b id="sum">{format(sample.total)}&nbsp;FCFA</b></p>
+            </div>
+          </div>
+          <div class="machine" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="shutter" aria-hidden="true"></div>
+    </div>
+    <div class="front">
+      <div class="wrap">
+        <h2 id="done" tabindex="-1">Voilà. C’est&nbsp;ça, ETAL.</h2>
+        <p class="narrow">{lead}</p>
+        <div class="after">
+          <WhatsAppButton text={hello}>Écrire sur WhatsApp</WhatsAppButton>
+          <button type="button" class="text-link js-only" id="again" disabled>Refaire une vente</button>
+        </div>
+      </div>
+    </div>
+    <p class="sr" role="status" id="status"></p>
+  </div>
+</section>
+
+<script>
+  import { PRODUCTS, SAMPLE, format, receipt } from '../lib/sale';
+  import { moving, roll } from '../lib/motion';
+
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  const sale = $('#sale'), pay = $<HTMLButtonElement>('#pay'), again = $<HTMLButtonElement>('#again'), status = $('#status'), cue = $('#cue'), stop = $<HTMLButtonElement>('#stop');
+  const list = $('#cart'), empty = $('#empty'), amount = $('#total'), ticket = $('#ticket');
+  let cart: Record<string, number> = {};
+  let paid = false;
+
+  // Tout est trouvé une fois pour toutes : rien à chercher au moment du toucher.
+  const parts = PRODUCTS.map((p) => {
+    const slot = $<HTMLButtonElement>(`[data-less="${p.id}"]`), add = $(`[data-add="${p.id}"]`);
+    const row = document.createElement('li'), name = document.createElement('span'), sum = document.createElement('b');
+    row.append(name, sum);
+    return { id: p.id, slot, add, row, name, sum, shelf: add.parentElement!, item: slot.querySelector('.item')!, count: slot.querySelector('.count')! };
+  });
+  type Part = (typeof parts)[number];
+  const part = (id: string) => parts.find((p) => p.id === id)!;
+
+  function draw(p: Part) {
+    const n = cart[p.id] ?? 0;
+    p.slot.classList.toggle('on', n > 0);
+    p.slot.disabled = !n;
+    p.count.textContent = String(n);
+    if (!n) return p.row.remove();
+    p.name.textContent = n > 1 ? `${label(p.id)} × ${n}` : label(p.id);
+    p.sum.textContent = format(receipt({ [p.id]: n }).total);
+    if (!p.row.isConnected) list.append(p.row);
+  }
+
+  function total() {
+    const sum = receipt(cart).total;
+    roll(amount, sum);
+    pay.disabled = !sum;
+    empty.hidden = sum > 0;
+    return sum;
+  }
+
+  function reset() {
+    cart = {};
+    paid = false;
+    again.disabled = true;
+    sale.classList.remove('paid');
+    parts.forEach(draw);
+    total();
+  }
+
+  const label = (id: string) => PRODUCTS.find((p) => p.id === id)!.name;
+
+  function add(id: string) {
+    if (paid) reset();
+    const p = part(id);
+    // Lire les positions avant de changer la page : un seul calcul de mise en page.
+    const from = moving() ? p.shelf.firstElementChild!.getBoundingClientRect() : null, to = from && p.item.getBoundingClientRect();
+    cart[id] = (cart[id] ?? 0) + 1;
+    draw(p);
+    const sum = total();
+    if (!from || !to) return sum;
+    const x = from.left + from.width / 2 - to.left - to.width / 2, y = from.bottom - to.bottom;
+    // La chute accélère, puis un petit rebond.
+    p.item.animate([
+      { transform: `translate3d(${x}px, ${y}px, 0)`, easing: 'cubic-bezier(.45, 0, .9, .6)' },
+      { transform: 'none', offset: .56, easing: 'cubic-bezier(.2, .6, .4, 1)' },
+      { transform: 'translate3d(0, -9px, 0)', offset: .74, easing: 'cubic-bezier(.6, 0, .8, .4)' },
+      { transform: 'none', offset: .9 },
+      { transform: 'none' },
+    ], { duration: 560 });
+    p.row.animate([{ opacity: 0, transform: 'translate3d(0, -8px, 0)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' });
+    return sum;
+  }
+
+  function less(id: string) {
+    cart[id] -= 1;
+    draw(part(id));
+    const sum = total();
+    status.textContent = `${label(id)} retiré. Total ${format(sum)} francs.`;
+    // Le bouton touché vient de disparaître : le clavier repart du produit sur l'étagère.
+    if (!cart[id]) part(id).add.focus({ preventScroll: true });
+  }
+
+  function print() {
+    const { lines, total: sum } = receipt(cart);
+    $('#lines').replaceChildren(...lines.map((l) => {
+      const li = document.createElement('li'), name = document.createElement('span'), detail = document.createElement('small'), price = document.createElement('b');
+      detail.textContent = l.detail;
+      price.textContent = format(l.total);
+      name.append(l.name, detail);
+      li.append(name, price);
+      return li;
+    }));
+    ticket.classList.toggle('long', lines.length > 4);
+    $('#sum').textContent = `${format(sum)}\u00a0FCFA`;
+    // Le client part avec ses articles ; le téléphone garde la vente affichée.
+    for (const p of parts) { p.slot.classList.remove('on'); p.slot.disabled = true; }
+    paid = true;
+    pay.disabled = true;
+    again.disabled = false;
+    sale.classList.add('paid');
+    return sum;
+  }
+
+  // La démonstration : une seule fois, si le visiteur ne fait rien.
+  let timers: number[] = [];
+  let demo: 'waiting' | 'playing' | 'over' = 'waiting';
+  const invite = 'À toi : touche un produit.';
+  const at = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
+
+  function finish(clear: boolean) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    const was = demo;
+    demo = 'over';
+    for (const event of ['pointerdown', 'touchstart', 'keydown']) removeEventListener(event, interrupt, true);
+    if (was !== 'playing') return;
+    if (clear) reset();
+    cue.textContent = invite;
+    if (document.activeElement === stop) parts[0].add.focus({ preventScroll: true });
+    stop.hidden = true;
+  }
+  const interrupt = () => finish(!paid);
+
+  function play() {
+    demo = 'playing';
+    cue.textContent = 'Regarde : une vente.';
+    stop.hidden = false;
+    const ids = Object.keys(SAMPLE);
+    ids.forEach((id, i) => at(500 + i * 750, () => {
+      part(id).shelf.classList.add('tapped');
+      at(450, () => part(id).shelf.classList.remove('tapped'));
+      add(id);
+    }));
+    const end = 500 + ids.length * 750 + 350;
+    at(end - 150, () => pay.classList.add('tapped'));
+    at(end, () => { pay.classList.remove('tapped'); print(); });
+    at(end + 1100, () => finish(false));
+  }
+
+  list.replaceChildren();
+  amount.textContent = '0';
+  reset();
+  if (moving()) {
+    for (const event of ['pointerdown', 'touchstart', 'keydown']) addEventListener(event, interrupt, { capture: true, passive: true });
+    at(3000, () => {
+      // Seulement si l'étagère est à l'écran : personne ne regarde une vente cachée.
+      const box = sale.getBoundingClientRect();
+      if (document.hidden || box.top > innerHeight * .8 || box.bottom < innerHeight * .4) return finish(false);
+      play();
+    });
+  }
+
+  sale.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('button');
+    if (!button) return;
+    if (button.dataset.add) {
+      const sum = add(button.dataset.add);
+      status.textContent = `${label(button.dataset.add)} ajouté. Total ${format(sum)} francs.`;
+    } else if (button.dataset.less) less(button.dataset.less);
+    else if (button === pay) {
+      status.textContent = `Ticket imprimé. Total ${format(print())} francs.`;
+      $('#done').focus({ preventScroll: true });
+    } else if (button === again) {
+      reset();
+      status.textContent = 'Panier vide.';
+      parts[0].add.focus();
+    }
+  });
+</script>
+
+<style>
+  .shop { scroll-margin-top: 10rem; padding: 0; background: #fff; color: var(--ink); overflow: hidden; }
+  .sign { display: grid; gap: .75rem; padding-top: 1rem; }
+  h1 { font-size: 2.125rem; line-height: 1.02; color: #0A2E20; }
+  h1 span { display: block; }
+  .wide { display: none; }
+  .sign .text-link { color: var(--ink); }
+
+  .inside { position: relative; overflow: hidden; margin-top: .375rem; background: linear-gradient(transparent 60%, var(--yellow) 0); }
+  .cue { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: clamp(1.25rem, 3.2vw, 2.5rem); font-weight: 600; }
+  .cue button { min-height: 44px; padding: 0 .75rem; margin-right: -.75rem; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+  /* L'étagère : un meuble à deux planches, une étiquette par produit. */
+  .shelf { --h: 60px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-row-gap: .75rem; margin-inline: clamp(1.25rem, 3.2vw, 2.5rem); padding: .75rem .375rem .625rem; background: #0E5A3C; border-radius: 16px; box-shadow: inset 0 0 0 3px #0A4730, 0 6px 14px rgb(10 46 32 / .18); }
+  .shelf li { position: relative; display: grid; grid-template-columns: 100%; justify-items: center; }
+  .item { display: block; width: 100%; height: var(--h); }
+  .shelf li::before { content: ''; grid-row: 2; grid-column: 1; align-self: start; width: 100%; height: 12px; background: var(--green-dark); border-top: 3px solid #2B8259; }
+  .tag { grid-row: 2; grid-column: 1; position: relative; display: grid; justify-items: center; width: 7.25rem; max-width: calc(100% - .5rem); margin-top: 5px; padding: .25rem 0; background: var(--yellow); color: var(--ink); border-radius: 6px; font-size: .875rem; line-height: 1.25; font-weight: 600; box-shadow: 0 3px 0 rgb(4 32 20 / .35); white-space: nowrap; }
+  .tag b { font: 400 1.25rem/1.15 var(--title); word-spacing: .12em; }
+  .add { position: absolute; top: -.25rem; right: .125rem; bottom: -.25rem; left: .125rem; border: 0; padding: 0; background: none; border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .add:focus-visible { outline: 3px solid #fff; outline-offset: -2px; }
+  .add::after { content: ''; position: absolute; left: 50%; top: 32%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #fff; opacity: 0; }
+
+  /* Le comptoir : un produit posé est un bouton pour le retirer. */
+  .slots { --h: 46px; display: grid; grid-template-columns: repeat(6, 1fr); padding: 26px .25rem 0; background: linear-gradient(transparent calc(100% - 6px), #FFD776 0); contain: layout; --edge: #83938B; }
+  .slots button { position: relative; display: block; width: 100%; min-height: 52px; padding: 0 0 6px; border: 0; background: none; visibility: hidden; cursor: pointer; border-radius: 8px; touch-action: manipulation; }
+  .slots .on { visibility: visible; }
+  .slots button:focus-visible { outline: 3px solid var(--green); outline-offset: -2px; }
+  .count { position: absolute; top: -23px; left: 50%; min-width: 22px; margin-left: -28px; padding: 0 5px; border-radius: 11px; background: #DCEFE3; color: var(--ink); font: 700 .875rem/22px 'Inter', sans-serif; text-align: center; }
+  .slots i { position: absolute; top: -23px; left: 50%; width: 22px; height: 22px; margin-left: 6px; border-radius: 50%; background: linear-gradient(#fff, #fff) center / 10px 2px no-repeat var(--ink); }
+
+  .desk { display: flex; justify-content: center; align-items: flex-end; gap: 14px; padding: 12px 1rem 0; background: var(--yellow); }
+  .desk :global(.phone) { --ph: 392px; flex: none; }
+  .desk :global(#cart) { flex: 1; min-height: 0; contain: layout; }
+  .desk :global(#cart li) { min-height: 30px; padding-block: 0; }
+  .empty { position: absolute; top: 112px; left: 0; right: 0; text-align: center; color: #52635B; }
+  .total { order: -1; margin-bottom: .5rem; border-radius: 8px; background: #E3F1E9; display: flex; justify-content: space-between; align-items: baseline; padding: .375rem .5rem; }
+  .total b { font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #pay { flex: none; min-height: 46px; border: 0; border-radius: 10px; background: #0E5A3C; color: #fff; font: 700 1rem 'Inter', sans-serif; cursor: pointer; transition: transform .15s; }
+  #pay:disabled { background: #E3E9E6; color: #52635B; cursor: default; }
+  #pay.tapped { transform: scale(.95); }
+
+  /* La petite imprimante : le ticket monte derrière elle. */
+  .printer { position: relative; flex: 0 1 auto; width: 138px; min-width: 0; align-self: flex-end; color: var(--ink); }
+  .paper { position: absolute; left: 0; right: 0; bottom: 66px; overflow: hidden; padding: 0 7px; filter: drop-shadow(0 0 1px #6F8078) drop-shadow(0 3px 5px rgb(10 46 32 / .22)); }
+  .ticket { padding: 1rem .5rem .75rem; background: #fff; font-size: .875rem; line-height: 1.25; --cut: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; -webkit-mask: var(--cut); mask: var(--cut); }
+  .shop-name { text-align: center; font: 400 1rem/1.15 var(--title); }
+  .ticket ul { margin: .5rem 0; padding: .5rem 0; border: dashed #A9B4AE; border-width: 2px 0; display: grid; gap: .3125rem; }
+  .ticket :global(li), .sum { display: flex; justify-content: space-between; align-items: baseline; gap: .25rem; font-variant-numeric: tabular-nums; }
+  .ticket :global(small) { display: none; font-size: .875rem; color: var(--ink-soft); }
+  .ticket.long :global(small) { display: none; }
+  .sum { flex-wrap: wrap; font-weight: 700; }
+  .sum b { font: 400 1.125rem/1.2 var(--title); word-spacing: .1em; white-space: nowrap; }
+  .machine { position: relative; height: 74px; border-radius: 14px 14px 10px 10px; background: linear-gradient(#22332B 12px, #0B1510 0); }
+  .machine::before { content: ''; position: absolute; top: 5px; left: 10px; right: 10px; height: 4px; border-radius: 2px; background: #000; }
+  .machine::after { content: ''; position: absolute; right: 14px; bottom: 16px; width: 26px; height: 12px; border-radius: 6px; background: #4E5F57; }
+  :global(.js) .sale:not(.paid) .ticket { visibility: hidden; }
+
+  .front { background: var(--yellow); color: var(--ink); }
+  .narrow { font-size: 1.125rem; line-height: 1.5; }
+  .front .wrap { display: grid; gap: 1rem; padding-block: 2rem 2.5rem; }
+  .front h2 { font-size: clamp(1.75rem, 8vw, 2.5rem); line-height: 1.02; outline: none; }
+  .front :focus-visible { outline-color: var(--ink); }
+  .after { display: grid; gap: .25rem; justify-items: center; }
+  .after .text-link { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+  .after .text-link:disabled { visibility: hidden; }
+
+  .shutter { display: none; }
+
+  @media (max-width: 22rem) {
+    .desk { gap: 8px; padding-inline: .5rem; } .desk :global(.phone) { --pw: 180px; } .paper { padding: 0 3px; } .ticket { padding-inline: .3125rem; }
+    .per { display: none; }
+  }
+  @media (min-width: 48rem) {
+    h1 { font-size: 3.25rem; }
+    h1 span { display: inline; }
+    .wide { display: block; } .sign .text-link.wide { display: inline-flex; }
+    .narrow { display: none; }
+    .sign { grid-template-columns: 1fr auto; align-items: center; column-gap: 3rem; row-gap: .75rem; padding-top: 1.125rem; }
+    h1 { grid-column: 1 / -1; }
+    .sign > p { max-width: 33rem; font-size: 1.125rem; line-height: 1.5; }
+    .actions { display: flex; flex-direction: row-reverse; align-items: center; gap: 1.5rem; }
+    .shelf { --h: 84px; }
+    .slots { --h: 64px; padding-top: 30px; }
+    .front .wrap { justify-content: start; }
+    .after { grid-auto-flow: column; justify-content: start; gap: 1.5rem; }
+    .printer { width: 190px; } .ticket { padding: 1.25rem .875rem 1rem; } .ticket :global(small) { display: block; } .paper { padding: 0 12px; }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .sign { grid-template-columns: 1fr; } .actions { flex-direction: row; } }
+  @media (min-width: 64rem) {
+    .inside { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 1.5rem; max-width: 80rem; margin: .75rem auto 0; padding-inline: 2.5rem; background: none; overflow: visible; }
+    .cue { padding-inline: 0; }
+    .total { order: 0; margin-bottom: 0; background: none; padding-inline: .25rem; } .empty { top: 74px; }
+    .shelf { align-self: start; margin-inline: 0; }
+    .slots { align-self: end; background: none; padding-inline: 0; }
+    .slots button { padding-bottom: 0; }
+    .desk { grid-column: 2; grid-row: 1 / 4; background: none; padding: 0; align-items: flex-end; gap: 1.25rem; flex-direction: row-reverse; }
+    .desk :global(.phone) { --ph: 424px; margin-bottom: -84px; z-index: 1; }
+    .desk :global(#cart li) { min-height: 36px; }
+    .front { border-top: 8px solid #FFD776; }
+    .front .wrap { padding-block: 2.25rem 2.75rem; }
+  }
+
+  @media (max-width: 22.5rem) { .shelf { margin-inline: .75rem; } .tag { max-width: calc(100% - .25rem); } }
+
+  /* L'arrivée. Le titre et WhatsApp sont au-dessus : jamais cachés. */
+  :global(.motion) .shutter { display: block; position: absolute; z-index: 3; top: 0; bottom: 0; left: -50vw; right: -50vw; background: repeating-linear-gradient(#17764F 0 13px, #0F6242 13px 15px); border-bottom: 12px solid #0A2E20; animation: open .85s .1s cubic-bezier(.6, 0, .3, 1) both; pointer-events: none; }
+  @keyframes open { to { transform: translate3d(0, -101%, 0); } }
+  :global(.motion) .shelf .item { animation: settle .5s both; animation-delay: calc(.5s + var(--i) * 80ms); }
+  @keyframes settle {
+    from { opacity: 0; transform: translate3d(0, -34px, 0); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+    55% { opacity: 1; transform: none; animation-timing-function: ease-out; }
+    76% { transform: translate3d(0, -5px, 0); animation-timing-function: ease-in; }
+    to { transform: none; }
+  }
+  :global(.motion) .tapped .add::after { animation: tap .45s ease-out; }
+  @keyframes tap { from { opacity: .75; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
+  :global(.motion) .paid .ticket { animation: print .9s steps(18) both; }
+  @keyframes print { from { transform: translate3d(0, 100%, 0); } }
+  :global(.motion) .slots .item { will-change: transform; }
+  @media (min-width: 64rem) { .inside { clip-path: polygon(-50vw 0, 150vw 0, 150vw calc(100% + 8rem), -50vw calc(100% + 8rem)); } }
+</style>

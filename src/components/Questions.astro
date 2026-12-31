@@ -1,0 +1,69 @@
+---
+const questions = [
+  { q: 'Comment je commence ?', a: ['Écris-nous sur WhatsApp. On crée ta boutique et on t’aide à installer ETAL.'] },
+  { q: 'Faut-il un ordinateur ?', a: ['Non. Un téléphone suffit. ETAL marche aussi sur ordinateur.'] },
+  { q: 'Faut-il Internet ?', a: ['Oui. Il faut une connexion pour enregistrer une vente.'] },
+  { q: 'Faut-il une imprimante ?', a: ['Non. Le ticket s’affiche à l’écran.'] },
+  { q: 'Puis-je imprimer en Bluetooth ?', a: ['Oui, avec Chrome ou Edge et une imprimante compatible. Pas sur iPhone.'] },
+  { q: 'Et si je perds mon téléphone ?', a: ['Tes données ne sont pas dans le téléphone. Connecte-toi sur un autre, puis déconnecte l’ancien.'] },
+  { q: 'Mes employés peuvent-ils l’utiliser ?', a: ['Oui. Les réglages et les prix restent protégés par ton code PIN.'] },
+  {
+    q: 'Qui voit mes chiffres ?',
+    a: [
+      'Toi, et ceux à qui tu donnes ton code secret. Les autres boutiques ne voient rien.',
+      'L’équipe ETAL voit le total de tes ventes, pas tes clients dans ses écrans. Pour une panne, nos techniciens peuvent accéder au serveur.',
+    ],
+    link: true,
+  },
+];
+const half = Math.ceil(questions.length / 2);
+const columns = [questions.slice(0, half), questions.slice(half)];
+---
+<section id="questions">
+  <div class="lane">
+    <h2>Questions fréquentes</h2>
+    <div class="unit" id="unit">
+      {columns.map((column) => (
+        <div class="column">
+          {column.map(({ q, a, link }) => (
+            <details>
+              <summary><span>{q}</span><i aria-hidden="true"></i></summary>
+              <div class="inside"><div class="sheet">
+                {a.map((text) => <p>{text}</p>)}
+                {link && <p><a href="/confidentialite/">Tout le détail : Confidentialité</a></p>}
+              </div></div>
+            </details>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { moving, whenSeen } from '../lib/motion';
+  const unit = document.querySelector('#unit')!;
+  if (moving()) whenSeen(unit, .3, () => unit.classList.add('seen'));
+</script>
+
+<style>
+  section { background: #DCEFE3; padding-block: 4rem; }
+  .unit { display: grid; gap: .625rem; margin-top: 2rem; padding: .875rem; border-radius: 14px; background: var(--green-dark); border-bottom: 12px solid #041E13; }
+  .column { display: grid; gap: .625rem; align-content: start; }
+  summary { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; padding: .75rem 1rem; border-radius: 8px; background: #17694A; box-shadow: inset 0 0 0 2px #2B8259; color: #fff; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary i { flex: none; width: 46px; height: 14px; border-radius: 7px; background: var(--yellow); box-shadow: 0 4px 0 #B97A00; }
+  summary:focus-visible { outline-color: #fff; outline-offset: -5px; border-radius: 8px; }
+  :global(.motion) summary { transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+  /* Le tiroir s'avance vers toi. */
+  [open] > summary { transform: translate3d(0, 5px, 0) scale(1.018); background: #1C7A55; }
+  .inside { overflow: hidden; padding: 0 .75rem .25rem; }
+  .sheet { padding: 1.375rem 1rem 1.125rem; background: #FFFDF6; border-radius: 0 0 6px 6px; }
+  .sheet p + p { margin-top: .625rem; } .sheet a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  :global(.motion) [open] .sheet { animation: out .4s cubic-bezier(.2, .9, .3, 1); }
+  @keyframes out { from { transform: translate3d(0, -100%, 0); } }
+  @media (min-width: 48rem) { section { padding-block: 5.5rem; } .unit { grid-template-columns: 1fr 1fr; gap: .875rem; padding: 1.125rem; margin-top: 2.5rem; } summary { min-height: 76px; padding-inline: 1.25rem; } }
+  /* À l'arrivée, un seul tiroir bouge : on comprend qu'ils s'ouvrent. */
+  :global(.motion) .seen .column:first-child details:first-child:not([open]) summary { animation: hint .7s .2s ease-in-out; }
+  @keyframes hint { 0%, 100% { transform: none; } 40% { transform: translate3d(0, 6px, 0) scale(1.02); } 70% { transform: translate3d(0, -1px, 0); } }
+</style>

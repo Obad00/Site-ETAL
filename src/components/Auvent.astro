@@ -1,0 +1,15 @@
+---
+// L'auvent de l'accueil : une bande par élément, pour que le vent passe de l'une à l'autre.
+---
+<div class="canopy" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i style={`--i:${i}`}></i>)}</div>
+<style>
+  .canopy { position: relative; z-index: 1; display: flex; box-sizing: content-box; height: 34px; background: linear-gradient(transparent 50%, #fff 0) content-box;
+    /* Le vent déborde un peu : coupé sur les côtés, libre en bas. */
+    overflow: hidden; padding-bottom: 20px; margin-bottom: -20px; }
+  i { position: relative; flex: 1; height: 100%; background: linear-gradient(transparent 64%, rgb(11 21 16 / .1) 0), var(--yellow); border-radius: 0 0 99px 99px / 0 0 18px 18px; transform-origin: top; box-shadow: 0 7px 6px -4px rgb(10 46 32 / .35); }
+  i:nth-child(even) { background-color: var(--green); }
+  i:nth-child(n + 11) { display: none; }
+  @media (min-width: 48rem) { .canopy { height: 54px; } i { border-radius: 0 0 99px 99px / 0 0 22px 22px; } i:nth-child(n + 11) { display: block; } }
+  :global(.motion) i { animation: wind .9s cubic-bezier(.4, 0, .4, 1) both; animation-delay: calc(.25s + var(--i) * 45ms); }
+  @keyframes wind { 0%, 100% { transform: none; } 28% { transform: scaleY(1.16) skewX(5deg); } 55% { transform: scaleY(.95) skewX(-3deg); } 78% { transform: scaleY(1.04) skewX(1deg); } }
+</style>

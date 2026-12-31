@@ -1,0 +1,144 @@
+---
+// Le ticket du parcours. Il est « collant » dans la zone qui suit la bannière : pas besoin de script pour le placer.
+const stops = [['devanture', 'Devanture'], ['cahier', 'Cahier'], ['gestes', 'Journée'], ['rayons', 'Rayons'], ['prix', 'Prix'], ['questions', 'Questions'], ['contact', 'Contact']];
+---
+<div class="trail">
+  <nav aria-label="Ton parcours" class="trip-ticket">
+    <div class="roll"><div class="strip">
+      <p>Ton parcours</p>
+      <ol>{stops.map(([id, label]) => <li><a href={`#${id}`} data-stop={id}><span>{label}</span><i aria-hidden="true"></i></a></li>)}</ol>
+    </div></div>
+    <div class="slot" aria-hidden="true"></div>
+  </nav>
+</div>
+<div class="pocket">
+  <details id="pocket">
+    <summary aria-label="Ton parcours">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l2.3 1.5L9.7 3 12 4.5 14.3 3l2.4 1.5L19 3v18l-2.3-1.5L14.3 21 12 19.5 9.7 21l-2.4-1.5L5 21ZM9 9h6M9 13h6" /></svg>
+    </summary>
+    <div class="cover">
+      <nav aria-label="Ton parcours" class="big-ticket">
+        <p>Ton parcours</p>
+        <ol>{stops.map(([id, label]) => <li><a href={`#${id}`} data-stop={id}><span>{label}</span><i aria-hidden="true"></i></a></li>)}</ol>
+      </nav>
+    </div>
+  </details>
+</div>
+
+<script>
+  const trip = document.querySelector<HTMLElement>('.trip')!;
+  const pocket = document.querySelector<HTMLDetailsElement>('#pocket')!, summary = pocket.querySelector('summary')!;
+  const strip = trip.querySelector<HTMLElement>('.strip')!;
+  const links = [...trip.querySelectorAll<HTMLAnchorElement>('[data-stop]')];
+  const ids = [...new Set(links.map((a) => a.dataset.stop!))];
+  const sections = ids.map((id) => document.getElementById(id)!);
+  const day = document.getElementById('gestes')!;
+  let printed = -1, current = -1;
+
+  function mark() {
+    let now = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * .45) now = i; });
+    if (now === current) return;
+    current = now;
+    printed = Math.max(printed, now);
+    for (const a of links) {
+      const i = ids.indexOf(a.dataset.stop!);
+      a.parentElement!.classList.toggle('blank', i > printed);
+      a.classList.toggle('now', i === now);
+      if (i === now) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    }
+    strip.style.transform = `translate3d(0, ${(ids.length - 1 - printed) * 44}px, 0)`;
+  }
+
+  // Le bouton rond glisse dans la marge dès qu'il passerait sur un texte, un bouton, un champ ou un téléphone.
+  let blocks: [number, number][] = [];
+  const right = 72;
+  function survey() {
+    blocks = [];
+    if (!summary.offsetParent && getComputedStyle(pocket).display === 'none') return;
+    const put = (r: DOMRect) => { if (r.width && r.height && r.left < right && r.right > 0) blocks.push([r.top + scrollY, r.bottom + scrollY]); };
+    const range = document.createRange(), walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode, parent = node.parentElement!;
+      if (!node.nodeValue!.trim() || parent.closest('.trail, .pocket, .live .stage, .sr, script, style')) continue;
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) put(r);
+    }
+    document.querySelectorAll('.trip a, .trip button, .trip input, .trip summary, .trip .phone').forEach((e) => { if (!e.closest('.trail, .pocket, .live .stage')) put(e.getBoundingClientRect()); });
+    dodge();
+  }
+  function dodge() {
+    const box = pocket.getBoundingClientRect(), top = box.top + scrollY - 6, bottom = box.bottom + scrollY + 6;
+    let busy = blocks.some(([a, b]) => a < bottom && b > top);
+    if (!busy && day.classList.contains('live')) busy = [...day.querySelectorAll('.on .text, .on .phone, .on .drawer')].some((e) => {
+      const r = e.getBoundingClientRect();
+      return r.left < right && r.top < box.bottom + 6 && r.bottom > box.top - 6;
+    });
+    pocket.classList.toggle('aside', busy && !pocket.open && !(keyboard && pocket.contains(document.activeElement)));
+  }
+  // Au clavier, il reste visible tant qu'il a le focus.
+  let keyboard = false;
+  addEventListener('keydown', () => { keyboard = true; }, true);
+  addEventListener('pointerdown', () => { keyboard = false; }, true);
+  pocket.addEventListener('focusin', dodge);
+  pocket.addEventListener('toggle', dodge);
+  // Le tiroir de 20 h arrive sans défilement.
+  if ('MutationObserver' in window) new MutationObserver(dodge).observe(day, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  let waiting = false;
+  const update = () => { waiting = false; mark(); dodge(); };
+  const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', soon, { passive: true });
+  let later = 0;
+  const again = () => { clearTimeout(later); later = window.setTimeout(() => { survey(); soon(); }, 200); };
+  addEventListener('resize', again);
+  document.addEventListener('toggle', again, true);
+  document.fonts?.ready.then(again);
+  addEventListener('load', again);
+  mark();
+
+  const close = (focus: boolean) => { pocket.open = false; if (focus) summary.focus({ preventScroll: true }); };
+  pocket.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target.closest('a')) close(false);
+    else if (target.classList.contains('cover')) close(true);
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && pocket.open) close(true); });
+  pocket.addEventListener('focusout', (event) => { if (pocket.open && event.relatedTarget && !pocket.contains(event.relatedTarget as Node)) close(false); else setTimeout(dodge); });
+</script>
+
+<style>
+  .trail, .pocket { position: absolute; top: 0; bottom: 0; z-index: 5; pointer-events: none; }
+  .trail { display: none; right: 1rem; width: 8.5rem; padding: 3rem 0; }
+  .trip-ticket { position: -webkit-sticky; position: sticky; top: calc(50vh - 12rem); }
+  .roll { overflow: hidden; padding: 0 6px; }
+  .strip { padding: 10px 0 6px; background: #fff; --cut: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; -webkit-mask: var(--cut); mask: var(--cut); }
+  .strip p { padding: 4px 8px 6px; font: 400 .9375rem/1.2 var(--title); border-bottom: 2px dashed #A9B4AE; }
+  :global(.motion) .strip { transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+  a { display: flex; align-items: center; justify-content: space-between; gap: .25rem; min-height: 44px; padding: 0 8px; color: var(--ink); font-size: .875rem; font-weight: 600; text-decoration: none; pointer-events: auto; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid var(--green); outline-offset: -3px; }
+  .now { margin: 0 5px; padding: 0 3px; border-radius: 5px; background: var(--yellow); }
+  i { flex: none; width: 13px; height: 7px; margin: -4px 2px 0; border: solid #0E5A3C; border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+  .now i { opacity: 0; }
+  .blank { visibility: hidden; }
+  .slot { position: relative; height: 26px; border-radius: 9px; background: linear-gradient(#2B3D35 8px, #0B1510 0); box-shadow: 0 0 0 1px rgb(255 255 255 / .18); }
+  .slot::before { content: ''; position: absolute; top: 3px; left: 6px; right: 6px; height: 3px; border-radius: 2px; background: #000; }
+
+  .pocket { left: 12px; width: 52px; display: flex; align-items: flex-end; padding-top: 6rem; }
+  details { position: -webkit-sticky; position: sticky; bottom: 16px; width: 52px; height: 52px; }
+  summary { position: relative; z-index: 2; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: #0E5A3C; box-shadow: 0 0 0 2px #0E5A3C, 0 4px 10px rgb(4 32 20 / .3); list-style: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+  summary::-webkit-details-marker { display: none; }
+  :global(.motion) summary { transition: transform .25s; }
+  /* Pas de place : il glisse dans la marge, une languette reste à toucher. */
+  .aside summary { transform: translate3d(-47px, 0, 0); }
+  .cover { position: fixed; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; background: rgb(4 24 15 / .72); pointer-events: auto; }
+  .big-ticket { width: min(18rem, 80vw); max-height: 86vh; overflow: auto; padding: 1.25rem 1rem 1.75rem; background: #fff; --cut: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; -webkit-mask: var(--cut); mask: var(--cut); }
+  .big-ticket p { padding-bottom: .625rem; margin-bottom: .5rem; border-bottom: 2px dashed #A9B4AE; font: 400 1.375rem/1.2 var(--title); text-align: center; }
+  .big-ticket a { min-height: 48px; font-size: 1.0625rem; }
+  .big-ticket .blank { display: none; }
+  :global(.motion) .big-ticket { animation: rise .35s cubic-bezier(.3, 1.3, .5, 1); }
+  @keyframes rise { from { opacity: 0; transform: translate3d(0, 40px, 0); } }
+
+  @media (min-width: 75rem) and (min-height: 35rem) { .trail { display: block; } .pocket { display: none; } }
+</style>

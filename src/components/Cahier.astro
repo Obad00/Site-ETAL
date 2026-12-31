@@ -1,0 +1,159 @@
+---
+import Phone from './Phone.astro';
+import { DEBTS, OPEN, OPEN_TOTAL } from '../lib/day';
+import { format } from '../lib/sale';
+const problems = [
+  'Une page se perd, et la dette avec.',
+  'Le soir, tu ne sais plus d’où vient l’argent de la caisse.',
+  'Tu vois qu’un produit manque quand le client le demande.',
+];
+---
+<section id="cahier">
+  <div class="table" id="book">
+  <div class="sheet">
+  <div class="page">
+    <svg class="stain" viewBox="0 0 220 220" aria-hidden="true">
+      <path fill="#9A6A2C" fill-opacity=".1" d="M104 22c40-6 78 22 84 64 7 48-20 92-68 98-52 7-94-24-99-74-4-46 32-81 83-88Z" />
+      <path fill="#7A4C18" fill-opacity=".24" fill-rule="evenodd" d="M104 20c42-6 81 22 87 66 7 49-22 95-71 101-54 7-97-26-102-76C14 63 52 27 104 20Zm2 5C58 31 22 66 26 109c5 47 44 77 93 71 46-6 75-46 69-93-6-41-42-68-82-62Z" />
+      <path fill="#7A4C18" fill-opacity=".2" d="M193 170c5-1 9 3 8 8s-6 8-11 6-4-13 3-14ZM205 190c3 0 4 2 4 4s-3 4-5 3-2-7 1-7Z" />
+    </svg>
+    <h2>Le cahier, ça&nbsp;dépanne. <br />Mais…</h2>
+    <ul class="problems">{problems.map((text) => <li>{text}</li>)}</ul>
+    <ul class="debts" aria-hidden="true">
+      {DEBTS.map(({ name, amount, paid }) => (
+        <li data-debt={paid ? undefined : name}><span>{name}</span><span>{format(amount)}</span>
+          {paid && <svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M2 12C40 5 70 15 108 9s60-3 90-2" /></svg>}
+        </li>
+      ))}
+    </ul>
+  </div>
+  <i class="flap" aria-hidden="true"></i>
+  </div>
+  <Phone tab="credits" title="Crédits clients">
+    <div class="ph-card credit">Total des créances<b><span id="owed">{format(OPEN_TOTAL)}</span> <small>FCFA</small></b></div>
+    <ul class="ph-rows" id="owing">
+      {OPEN.map((d) => <li data-owing={d.name} data-amount={d.amount}><span>{d.name}</span><b class="ph-pill">{format(d.amount)}</b></li>)}
+    </ul>
+  </Phone>
+  </div>
+</section>
+
+<script>
+  import { moving, roll, whenSeen } from '../lib/motion';
+
+  const book = document.querySelector<HTMLElement>('#book')!;
+  const owed = book.querySelector('#owed')!;
+  const rows = [...book.querySelectorAll<HTMLElement>('[data-owing]')];
+
+  if (moving()) {
+    book.classList.add('wait');
+    owed.textContent = '0';
+    whenSeen(book.querySelector('.page')!, .12, () => book.classList.add('landed'));
+    whenSeen(book.querySelector('#owing')!, 1, () => {
+      let sum = 0;
+      // L'une après l'autre : la suivante attend la précédente, même sur un téléphone lent.
+      const next = (i: number) => rows[i] && copy(rows[i], () => {
+        sum += Number(rows[i].dataset.amount);
+        roll(owed, sum);
+        setTimeout(() => next(i + 1), 350);
+      });
+      setTimeout(() => next(0), 350);
+    });
+  }
+
+  /** L'original est surligné et reste écrit. Une copie glisse jusqu'au téléphone et devient une ligne nette. */
+  function copy(row: HTMLElement, arrived: () => void) {
+    const original = book.querySelector<HTMLElement>(`[data-debt="${row.dataset.owing}"]`)!;
+    original.classList.add('marked');
+    setTimeout(() => {
+      const from = original.getBoundingClientRect(), to = row.getBoundingClientRect(), base = book.getBoundingClientRect();
+      const ghost = original.cloneNode(true) as HTMLElement;
+      ghost.className = 'ghost';
+      ghost.style.cssText = `left:${from.left - base.left}px;top:${from.top - base.top}px;width:${from.width}px;height:${from.height}px`;
+      book.append(ghost);
+      const x = to.left - from.left, y = to.top + to.height / 2 - from.top - from.height / 2, scale = to.width / from.width;
+      ghost.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: `translate3d(${x * .12}px, ${Math.min(0, y * .1) - 14}px, 0)`, opacity: 1, offset: .22 },
+        { transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})`, opacity: 1, offset: .86 },
+        { transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})`, opacity: 0 },
+      ], { duration: 800, easing: 'cubic-bezier(.5, 0, .25, 1)', fill: 'both' }).onfinish = () => {
+        ghost.remove();
+        original.classList.remove('marked');
+        arrived();
+      };
+      setTimeout(() => row.classList.add('here'), 640);
+    }, 380);
+  }
+</script>
+
+<style>
+  section { padding: 3.5rem 0 4rem; background: var(--green-dark); }
+  .table, .sheet { position: relative; }
+  .table > :global(.phone) { --ph: 260px; z-index: 1; margin: -3.25rem auto 0; }
+  /* Tout est calé sur --l, l'interligne du cahier. */
+  .page {
+    --l: 2.25rem; --margin: 3rem;
+    position: relative; width: min(100% - 1.5rem, 68rem); margin-inline: auto;
+    padding: calc(var(--l) * 2) 1.25rem calc(var(--l) * 3.5) calc(var(--margin) + 1rem);
+    color: var(--ink);
+    background:
+      linear-gradient(#D8574B, #D8574B) var(--margin) 0 / 2px 100% no-repeat,
+      linear-gradient(#C3CFE6 1.5px, transparent 0) 0 -7px / 100% var(--l),
+      linear-gradient(90deg, #DCE4F1 1px, transparent 0) var(--margin) 0 / var(--l) 100%,
+      #FFFDF6;
+    border-radius: 4px 6px 0 4px;
+    /* Le coin déchiré, en bas à droite. */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7.2rem), calc(100% - .7rem) calc(100% - 6.5rem), calc(100% - .9rem) calc(100% - 5.6rem), calc(100% - 2.1rem) calc(100% - 4.9rem), calc(100% - 2.3rem) calc(100% - 4rem), calc(100% - 3.7rem) calc(100% - 3.3rem), calc(100% - 4rem) calc(100% - 2.5rem), calc(100% - 5.4rem) calc(100% - 1.9rem), calc(100% - 5.9rem) calc(100% - 1rem), calc(100% - 7.4rem) calc(100% - .6rem), calc(100% - 8rem) 100%, 0 100%);
+  }
+  /* « top » pose le bas des lettres sur la ligne, quelle que soit la taille. */
+  h2 { --fs: clamp(1.625rem, 7.6vw, 1.875rem); position: relative; top: calc(var(--l) / 2 - 7px - var(--fs) * .415); font-size: var(--fs); line-height: var(--l); text-wrap: wrap; }
+  .problems { margin-top: var(--l); display: grid; gap: var(--l); }
+  .problems li { font-size: 1.3125rem; font-weight: 600; line-height: var(--l); letter-spacing: -.01em; text-wrap: pretty; }
+  .debts { margin-top: var(--l); font: 400 1.875rem/1 'Cahier', cursive; color: #2C4A8F; }
+  .debts li { position: relative; display: flex; justify-content: space-between; height: var(--l); line-height: var(--l); }
+  .debts li::before { content: ''; position: absolute; top: 12%; bottom: 0; left: -.375rem; right: -.375rem; border-radius: 4px; background: var(--yellow); opacity: 0; transform: scaleX(0); transform-origin: left; transition: transform .3s ease-out, opacity .3s; }
+  .debts .marked::before { opacity: .65; transform: none; }
+  .debts span { position: relative; }
+  .ghost { position: absolute; z-index: 2; display: flex; justify-content: space-between; align-items: center; list-style: none; font: 400 1.875rem/1 'Cahier', cursive; color: #2C4A8F; transform-origin: left center; pointer-events: none; will-change: transform; }
+  /* Un bout de papier qui tient encore au coin déchiré. */
+  .flap { position: absolute; right: 2.35rem; bottom: 2.1rem; width: 2.1rem; height: 1.7rem; background: #F1EBDA; clip-path: polygon(0 46%, 54% 0, 100% 34%, 88% 62%, 52% 100%, 40% 78%); transform-origin: 0 0; }
+  .debts svg { position: absolute; left: -4%; top: 30%; width: 108%; height: 60%; overflow: visible; }
+  .debts path { fill: none; stroke: #2C4A8F; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  .stain { position: absolute; width: 9rem; right: 3.5rem; bottom: 7.5rem; }
+
+  @media (min-width: 48rem) {
+    section { padding-block: 5rem 6rem; }
+    .table > :global(.phone) { margin-top: -4rem; }
+    .page { --l: 2.75rem; --margin: 7rem; background-position: var(--margin) 0, 0 -8.5px, var(--margin) 0, 0 0; display: grid; grid-template-columns: 1fr 14rem; column-gap: 4rem; padding: calc(var(--l) * 2) 3rem calc(var(--l) * 2) calc(var(--margin) + 1.75rem); }
+    h2 { --fs: 2.5rem; grid-column: 1 / -1; top: calc(var(--l) / 2 - 8.5px - var(--fs) * .415); }
+    .problems { padding-bottom: var(--l); }
+    .problems li { font-size: 1.5rem; }
+    .debts, .ghost { font-size: 2.375rem; }
+    .debts { align-self: end; }
+    .stain { width: 14rem; right: 8rem; bottom: 9rem; }
+  }
+  /* À côté du cahier, sur son bord droit : la marge de la page, jamais le texte. */
+  @media (min-width: 64rem) {
+    .table { display: flex; align-items: center; margin-left: var(--left); margin-right: var(--right); }
+    .sheet { flex: 1; }
+    .page { --margin: 5.5rem; width: auto; padding-right: 5rem; padding-bottom: var(--l); column-gap: 3rem; }
+    .debts { width: 13rem; } .page { grid-template-columns: 1fr 13rem; }
+    .stain { width: 12rem; right: 9.5rem; bottom: 5.5rem; }
+    .flap { right: 2.35rem; }
+    .table > :global(.phone) { --ph: 380px; flex: none; margin: 0 0 0 -2.75rem; }
+  }
+
+  :global(.motion) .wait .sheet { opacity: 0; will-change: transform, opacity; }
+  :global(.motion) .landed .sheet { opacity: 1; animation: land .7s both; }
+  @keyframes land {
+    from { opacity: 0; transform: translate3d(0, -28px, 0) rotate(-1.2deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+    55% { opacity: 1; transform: none; animation-timing-function: ease-out; }
+    75% { transform: translate3d(0, -4px, 0) rotate(.15deg); animation-timing-function: ease-in; }
+    to { transform: none; }
+  }
+  :global(.motion) .landed .flap { animation: flap .9s .6s ease-in-out both; }
+  @keyframes flap { 0%, 100% { transform: none; } 30% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 82% { transform: rotate(2deg); } }
+  .table :global([data-owing]) { transition: opacity .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+  .wait :global([data-owing]:not(.here)) { opacity: 0; transform: translate3d(0, 5px, 0) scale(.97); }
+</style>

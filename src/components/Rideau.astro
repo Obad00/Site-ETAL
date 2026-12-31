@@ -1,0 +1,52 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../config';
+---
+<footer class="closing">
+  <div class="front-door">
+    <div class="behind" aria-hidden="true">{['riz', 'huile', 'sucre', 'savon', 'lait', 'eau'].map((id) => <svg><use href={`#p-${id}`} /></svg>)}</div>
+    <div class="metal" id="metal">
+      <Logo class="painted" />
+      <a href="#haut" id="lift">Relever le rideau</a>
+    </div>
+  </div>
+  <div class="under">
+    <p>ETAL, un produit {SITE.company}</p>
+    <nav aria-label="Informations légales"><a href="/mentions-legales/">Mentions légales</a><a href="/confidentialite/">Confidentialité</a></nav>
+  </div>
+</footer>
+
+<script>
+  import { moving, whenSeen } from '../lib/motion';
+  const metal = document.querySelector<HTMLElement>('#metal')!, main = document.querySelector<HTMLElement>('#contenu')!;
+  if (moving()) { metal.classList.add('ajar'); whenSeen(metal.parentElement!, .5, () => metal.classList.replace('ajar', 'shut')); }
+  document.querySelector('#lift')!.addEventListener('click', (event) => {
+    event.preventDefault();
+    const top = () => {
+      scrollTo({ top: 0, behavior: moving() ? 'smooth' : 'auto' });
+      main.focus({ preventScroll: true });
+      setTimeout(() => metal.classList.remove('up'), 2500);
+    };
+    if (!moving()) return top();
+    metal.classList.add('up');
+    setTimeout(top, 750);
+  });
+</script>
+
+<style>
+  .closing { padding: 0; border: 0; background: var(--green-dark); color: #fff; }
+  .front-door { position: relative; overflow: hidden; background: #0B3D29; }
+  .behind { position: absolute; left: 0; right: 0; bottom: 3.5rem; display: flex; justify-content: center; border-bottom: 14px solid #07301F; box-shadow: 0 3px 0 #2B8259; } .behind svg { flex: 0 1 9rem; min-width: 0; height: 7rem; }
+  .metal { position: relative; display: grid; justify-items: center; align-content: center; gap: 2.25rem; min-height: 21rem; padding: 3rem 1.25rem 4rem; background: repeating-linear-gradient(#17764F 0 20px, #0F6242 20px 23px, #1F8A5E 23px 24px); border-bottom: 16px solid #0A2E20; }
+  .metal::after { content: ''; position: absolute; bottom: -11px; left: 50%; width: 84px; height: 6px; margin-left: -42px; border-radius: 3px; background: var(--yellow); }
+  .metal :global(.painted) { --brand: #fff; width: min(70vw, 34rem); height: auto; }
+  .metal a { display: inline-flex; align-items: center; min-height: 56px; padding: .75rem 1.75rem; border-radius: 12px; background: var(--yellow); color: var(--ink); font-weight: 700; text-decoration: none; }
+  .metal a:focus-visible, .under a:focus-visible { outline-color: #fff; }
+  .under { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: 1.5rem 1.25rem 2rem; font-size: 1rem; }
+  .under nav { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.5rem; } .under a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+  @media (min-width: 48rem) { .metal { min-height: 27rem; } .under { flex-direction: row; justify-content: space-between; padding: 1.5rem clamp(1.25rem, 3.2vw, 2.5rem); } }
+  :global(.motion) .metal { transition: transform .7s cubic-bezier(.6, 0, .35, 1); }
+  :global(.motion) .ajar { transform: translate3d(0, -16%, 0); }
+  :global(.motion) .shut { transition: transform .6s cubic-bezier(.4, 1.35, .5, 1); }
+  :global(.motion) .metal.up { transform: translate3d(0, -103%, 0); transition: transform .75s cubic-bezier(.6, 0, .35, 1); }
+</style>

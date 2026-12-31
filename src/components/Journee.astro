@@ -1,0 +1,232 @@
+---
+import Phone from './Phone.astro';
+import { PRODUCTS, format } from '../lib/sale';
+import { BALANCE, CREDIT, CREDITS_AFTER, DRAWER, FATOU_AFTER, FATOU_BEFORE, FLOAT, NOON, OPEN, OPEN_TOTAL, STOCK } from '../lib/day';
+const ibou = OPEN.find((d) => d.name === 'Ibou')!;
+const qty = (n: number, unit: string) => `${n}${unit && `\u00a0${unit}`}`;
+---
+<section class="day" id="gestes">
+  <div class="stage">
+    <div class="scene" aria-hidden="true">
+      <i class="sky s1"></i><i class="sky s2"></i><i class="sky s3"></i>
+      <svg class="sky s4 stars" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice"><g fill="#fff"><circle cx="236" cy="18" r=".9" /><circle cx="262" cy="70" r="1" /><circle cx="344" cy="28" r="1" /><circle cx="381" cy="62" r=".8" /><circle cx="172" cy="96" r=".8" /><circle cx="318" cy="90" r=".8" /></g></svg>
+      <i class="sun"></i><i class="moon"></i>
+      <svg class="street" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice"><path fill="#0E5A3C" fill-opacity=".22" d="M0 160V70h110V42h130v38h90V20h150v60h110V52h140v28h120V30h130v44h100V56h120v104Z" /></svg>
+      <i class="ground"></i>
+      <div class="facade">
+        <div class="wall"></div>
+        <div class="opening">
+          <i class="glow"></i>
+          <div class="rack"><i></i>{['riz', 'huile', 'sucre', 'savon', 'lait', 'eau', 'riz', 'huile'].map((id) => <svg><use href={`#p-${id}`} /></svg>)}</div>
+          <div class="rack"><i></i>{['eau', 'savon', 'riz', 'lait', 'huile', 'sucre', 'eau', 'savon'].map((id) => <svg><use href={`#p-${id}`} /></svg>)}</div>
+          <i class="blind"></i>
+        </div>
+        <div class="roof">{Array.from({ length: 12 }, () => <i></i>)}</div>
+        <i class="counter"></i>
+      </div>
+      <i class="shade gold"></i><i class="shade dark"></i>
+      <div class="lamp"><i></i><b></b></div>
+    </div>
+
+    <article class="m1">
+      <div class="text"><p class="hour">7 h</p><h2>Ouvrir</h2><p>Le rideau se lève. Ton stock est à jour, et il y a {format(FLOAT)} F dans le tiroir.</p></div>
+      <Phone tab="stock" title="Stock">
+        <ul class="ph-rows">{STOCK.map((p) => <li><span>{p.name}</span><b>{qty(p.start, p.unit)}</b></li>)}</ul>
+        <p class="note">Stock à jour</p>
+      </Phone>
+    </article>
+
+    <article class="m2">
+      <div class="text"><p class="hour">12 h</p><h2>Vendre</h2><p>Touche les articles. ETAL fait le total et baisse le stock : le riz passe de {STOCK[0].start} à {STOCK[0].noon} kilos.</p></div>
+      <div class="prop goods" aria-hidden="true">{NOON.lines.map((l, i) => <svg style={`--i:${i}`}><use href={`#p-${PRODUCTS.find((p) => p.name === l.name)!.id}`} /></svg>)}</div>
+      <Phone tab="vente" title="Vente">
+        <ul class="ph-rows">{NOON.lines.map((l, i) => <li class="in" style={`--i:${i}`}><span>{l.name}</span><b>{format(l.total)}</b></li>)}</ul>
+        <p class="sum"><span>Total</span><b><span data-roll={NOON.total} data-from="0">{format(NOON.total)}</span>&nbsp;FCFA</b></p>
+        <p class="note late">Vente encaissée</p>
+      </Phone>
+    </article>
+
+    <article class="m3">
+      <div class="text"><p class="hour">17 h</p><h2>Noter le crédit</h2><p>Fatou prend 2 kilos de riz et 1 kilo de sucre : {format(CREDIT)} F, à payer plus tard. Sa dette est à jour.</p></div>
+      <svg class="prop client" viewBox="0 0 150 230" aria-hidden="true">
+        <path fill="#17764F" d="M75 92c36 0 54 22 58 58l7 80H10l7-80c4-36 22-58 58-58Z" />
+        <path fill="#FFC02E" d="M17 150c18 12 98 12 116 0l2 18c-26 13-94 13-120 0Z" />
+        <path fill="#6B4229" d="M62 76h26v20c0 9-26 9-26 0Z" /><ellipse cx="75" cy="56" rx="25" ry="30" fill="#7E5033" />
+        <path fill="#FFC02E" d="M47 50c-3-30 14-42 30-42s31 12 26 42c-14-15-40-16-56 0Z" /><path fill="#E5A313" d="M92 12c14-9 26-3 22 8-3 8-13 10-20 5Z" />
+        <g transform="translate(78 138) scale(.62)"><use href="#p-riz" width="100" height="120" /></g><g transform="translate(24 146) scale(.54)"><use href="#p-sucre" width="100" height="120" /></g>
+        <path fill="none" stroke="#7E5033" stroke-width="15" stroke-linecap="round" d="M24 172c10 26 32 36 52 32M126 176c-4 20-18 30-36 30" />
+      </svg>
+      <Phone tab="credits" title="Crédits clients">
+        <div class="ph-card credit">Total des créances<b><span data-roll={CREDITS_AFTER} data-from={OPEN_TOTAL}>{format(CREDITS_AFTER)}</span> <small>FCFA</small></b></div>
+        <ul class="ph-rows">
+          <li class="hot"><span>Fatou</span><b class="ph-pill"><span data-roll={FATOU_AFTER} data-from={FATOU_BEFORE}>{format(FATOU_AFTER)}</span></b></li>
+          <li><span>Ibou</span><b class="ph-pill">{format(ibou.amount)}</b></li>
+        </ul>
+        <p class="note late">+ {format(CREDIT)} pour Fatou</p>
+      </Phone>
+    </article>
+
+    <article class="m4">
+      <div class="text"><p class="hour">20 h</p><h2>Compter la caisse</h2><p>Le téléphone dit {format(BALANCE)} F. Le tiroir aussi. Le crédit de Fatou n’y est pas : il reste à payer.</p></div>
+      <div class="prop drawer">
+        <div class="cash" aria-hidden="true">
+          <div class="notes">{DRAWER.notes.map((n, i) => <span style={`--i:${i}`}>{format(n)}</span>)}</div>
+          <div class="coins">{DRAWER.coins.filter((c) => c === 500).map((_, i) => <i style={`--i:${i}`}></i>)}</div>
+          <div class="coins small">{DRAWER.coins.filter((c) => c === 100).map(() => <i style="--i:5"></i>)}</div>
+        </div>
+        <p>Dans le tiroir <b><span data-roll={BALANCE} data-from="0">{format(BALANCE)}</span>&nbsp;F</b></p>
+      </div>
+      <Phone tab="caisse" title="Caisse">
+        <div class="ph-card">Solde de caisse<b><span data-roll={BALANCE} data-from="0">{format(BALANCE)}</span> <small>FCFA</small></b></div>
+        <ul class="ph-rows">
+          <li><span>Fond de caisse</span><b class="ph-in">+{format(FLOAT)}</b></li>
+          <li><span>Vente de 12 h</span><b class="ph-in">+{format(NOON.total)}</b></li>
+        </ul>
+      </Phone>
+    </article>
+  </div>
+  <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<script>
+  import { moving, roll } from '../lib/motion';
+  import { format } from '../lib/sale';
+
+  const day = document.querySelector<HTMLElement>('.day')!;
+  if (moving()) {
+    day.classList.add('live');
+    const moments = [...day.querySelectorAll('article')];
+    const steps = [...day.querySelectorAll('.steps i')];
+    let now = -1;
+    const go = (index: number) => {
+      if (index === now) return;
+      now = index;
+      day.dataset.at = String(index + 1);
+      moments.forEach((m, i) => m.classList.toggle('on', i === index));
+      moments[index].querySelectorAll<HTMLElement>('[data-roll]').forEach((element) => {
+        element.textContent = format(Number(element.dataset.from));
+        setTimeout(() => { if (now === index) roll(element, Number(element.dataset.roll), 800); }, 450);
+      });
+    };
+    // La page défile librement : on regarde seulement quel quart passe au milieu de l'écran.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) go(steps.indexOf(entry.target));
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    steps.forEach((step) => observer.observe(step));
+  }
+</script>
+
+<style>
+  .day { position: relative; padding: 0; background: #DDEFF3; }
+  .steps { display: none; }
+  .hour { font: 400 clamp(3rem, 12vw, 5rem)/.95 var(--title); }
+  .text h2 { font-size: clamp(1.625rem, 6.5vw, 2.125rem); line-height: 1.05; margin: .25rem 0 .5rem; }
+  .text > p:last-child { max-width: 27rem; text-wrap: pretty; font-size: 1.0625rem; line-height: 1.45; font-weight: 500; }
+  .note { margin-top: auto; padding: .4375rem .5rem; border-radius: 8px; background: #E3F1E9; color: #0E5A3C; font-weight: 700; text-align: center; }
+  .sum { display: flex; justify-content: space-between; align-items: baseline; padding: .625rem .25rem; font-weight: 600; }
+  .sum b { font-size: 1.125rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .m4 .ph-rows span { white-space: nowrap; } .m4 .ph-rows > li { padding-inline: .4375rem; }
+  .hot { box-shadow: inset 0 0 0 2px #3D5A8C; }
+
+  /* Version fixe : quatre tableaux l'un sous l'autre, chacun dans sa lumière. */
+  article { position: relative; display: grid; grid-template-columns: 1fr; gap: 1.25rem; justify-items: center; padding: 2.5rem 1.25rem; color: var(--ink); }
+  article .text { width: 100%; max-width: 27rem; }
+  .m1 { background: #DDEFF3; } .m2 { background: #A9DCEE; } .m3 { background: #FFC873; } .m4 { background: #0C1C2C; color: #fff; }
+
+  .prop { display: block; }
+  .goods { display: flex; width: 100%; max-width: 13rem; } .goods svg { flex: 1; min-width: 0; height: 60px; }
+  .client { width: 8.25rem; height: 12.625rem; }
+  .drawer { width: 9.25rem; padding: .625rem; border-radius: 12px; background: #17483A; color: #fff; box-shadow: inset 0 0 0 3px #0A2E20; font-size: .875rem; line-height: 1.25; }
+  .drawer p { margin-top: .5rem; text-align: center; } .drawer b { display: block; font: 400 1.375rem/1.15 var(--title); word-spacing: .1em; }
+  .cash { position: relative; display: flex; align-items: flex-end; justify-content: space-between; height: 5.5rem; padding: .375rem; border-radius: 6px; background: #0A2E20; }
+  .notes { position: relative; width: 3.625rem; height: 100%; }
+  .notes span { position: absolute; left: 0; bottom: calc(var(--i) * 1.375rem); width: 100%; padding: .375rem 0; border-radius: 4px; background: #BFE3CF; box-shadow: inset 0 0 0 2px #6FB48E; color: #10201A; font-weight: 700; text-align: center; white-space: nowrap; }
+  .coins { position: relative; width: 1.875rem; height: 100%; }
+  .coins i { position: absolute; left: 0; right: 0; bottom: calc(var(--i) * 9px); height: 15px; border-radius: 50%; background: #FFD25E; box-shadow: 0 5px 0 #C98A08, inset 0 0 0 2px #E5A313; margin-bottom: 5px; }
+  .coins.small { width: 1.375rem; } .coins.small i { bottom: 0; height: 12px; background: #E6ECEF; box-shadow: 0 4px 0 #8C9AA1, inset 0 0 0 2px #B4C0C6; }
+
+  /* La scène. */
+  .scene { position: relative; height: 21rem; overflow: hidden; }
+  .scene i { display: block; }
+  .sky, .shade { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; }
+  .s1 { background: linear-gradient(#CFE6F2, #F3F3E4 75%); opacity: 1; } .s2 { background: linear-gradient(#8FD0EA, #D6F0F2 75%); } .s3 { background: linear-gradient(#FFB757, #FFE0A6 75%); } .s4 { background: linear-gradient(#081624, #17324A 80%); }
+  .sun { position: absolute; left: 50%; top: 0; width: 84px; height: 84px; margin-left: -42px; border-radius: 50%; background: #FFC02E; transform: translate3d(-34vw, 9rem, 0); }
+  .moon { position: absolute; right: 12%; top: 1.5rem; width: 46px; height: 46px; border-radius: 50%; background: #F4F0DC; opacity: 0; }
+  .street { position: absolute; left: 0; bottom: 3rem; width: 100%; height: 9rem; }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 3.25rem; background: #D8C49A; border-top: 5px solid #C2AB7B; }
+  .facade { position: absolute; left: 50%; bottom: 2.25rem; width: 25rem; height: 18rem; margin-left: -12.5rem; }
+  .wall { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: linear-gradient(#0E5A3C 2.25rem, #F6EFDC 0 calc(100% - 2.5rem), #E2D5B4 0); border-radius: 4px 4px 0 0; }
+  .opening { position: absolute; top: 4rem; left: 7%; right: 7%; bottom: 2.5rem; overflow: hidden; background: #0B3D29; }
+  .glow { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 10%, #FFE2A0, #E9A93A 55%, #A66C16); opacity: 0; }
+  .rack { position: relative; display: flex; align-items: flex-end; height: 38%; padding: 0 3%; } .rack svg { flex: 1; min-width: 0; height: 60%; margin-bottom: 7px; }
+  .rack i { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: #07301F; border-top: 2px solid #2B8259; }
+  .blind { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(#C4CEC8 0 11px, #9FACA5 11px 13px); border-bottom: 9px solid #7C8A83; transform: translate3d(0, -86%, 0); }
+  .roof { position: absolute; top: 2.25rem; left: -2%; right: -2%; display: flex; height: 3.25rem; } .roof i { flex: 1; background: var(--yellow); border-radius: 0 0 99px 99px / 0 0 16px 16px; } .roof i:nth-child(even) { background: #fff; }
+  .counter { position: absolute; left: -1%; right: -1%; bottom: 0; height: 4.25rem; background: var(--yellow); border-top: 7px solid #FFD776; }
+  .gold { background: #FF9A2E; } .dark { background: #06121F; }
+  .lamp { position: absolute; left: 50%; bottom: 14.5rem; width: 0; height: 0; opacity: 0; }
+  .lamp i { position: absolute; width: 22rem; height: 22rem; left: -11rem; top: -9rem; border-radius: 50%; background: radial-gradient(circle, rgb(255 214 120 / .62), rgb(255 200 90 / .2) 42%, rgb(255 200 90 / 0) 68%); }
+  .lamp b { position: absolute; left: -13px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: #FFF1C4; }
+
+  @media (min-width: 48rem) {
+    article { grid-template-columns: minmax(0, 1fr) 13rem auto; gap: 2.5rem; align-items: center; max-width: none; padding: 3rem var(--right) 3rem var(--left); }
+    article > :global(.phone) { grid-column: 3; } .prop { justify-self: center; }
+    .scene { height: 27rem; }
+  }
+
+  /* En mouvement : une seule scène, qui reste pendant que l'heure passe. */
+  .live { height: 440vh; }
+  .live .stage { position: -webkit-sticky; position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 34rem; overflow: hidden; }
+  .live .steps { display: block; position: absolute; top: 0; bottom: 0; left: 0; width: 1px; pointer-events: none; } .live .steps i { display: block; height: 25%; }
+  .live .scene { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .live .facade { width: 30rem; margin-left: -15rem; height: 25rem; height: calc(100% - 17.5rem); max-height: 30rem; }
+  .live .lamp { bottom: 21rem; bottom: min(27rem, calc(100% - 20.5rem)); }
+  .live article { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; padding: 0; background: none; pointer-events: none; }
+  .live .text { position: absolute; top: 1.25rem; left: 1.25rem; right: 1.25rem; width: auto; opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .25s, transform .25s; }
+  .live .on .text { opacity: 1; transform: none; transition: opacity .4s .2s, transform .5s .2s cubic-bezier(.3, 1.4, .5, 1); }
+  .live .hour { font-size: 3rem; } .live .text h2 { font-size: 1.625rem; }
+  /* Les quatre téléphones sont au même endroit : le nouveau apparaît par-dessus, l'ancien part ensuite. */
+  .live article > :global(.phone) { position: absolute; right: 1rem; bottom: 1rem; opacity: 0; transition: opacity 0s .4s; }
+  .live .on { z-index: 1; } .live .on > :global(.phone) { opacity: 1; transition: opacity .35s; }
+  .live .prop { position: absolute; left: 1rem; bottom: 1.5rem; }
+  .live .goods { left: .625rem; width: calc(100% - 206px - 2rem); max-width: 15rem; bottom: 6.25rem; } .live .goods svg { height: 54px; opacity: 0; transform: translate3d(0, -40px, 0); }
+  .live .on .goods svg { opacity: 1; transform: none; transition: opacity .15s, transform .5s cubic-bezier(.4, 1.6, .6, 1); transition-delay: calc(.35s + var(--i) * 110ms); }
+  .live .client { opacity: 0; transform: translate3d(-9rem, 0, 0); transition: opacity .25s, transform .4s; } .live .on .client { opacity: 1; transform: none; transition: opacity .2s .2s, transform .8s .2s cubic-bezier(.3, 1.25, .5, 1); }
+  .live .drawer { opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity .2s, transform .3s; } .live .on .drawer { opacity: 1; transform: none; transition: opacity .3s .2s, transform .5s .2s cubic-bezier(.3, 1.4, .5, 1); }
+  .live .coins i, .live .notes span { opacity: 0; transform: translate3d(0, -46px, 0); }
+  .live .on .coins i, .live .on .notes span { opacity: 1; transform: none; transition: opacity .1s, transform .4s cubic-bezier(.5, 1.5, .6, 1); transition-delay: calc(.75s + var(--i) * 100ms); } .live .on .notes span { transition-delay: calc(.5s + var(--i) * 100ms); }
+  .live .in, .live .late { opacity: 0; transform: translate3d(0, -6px, 0); } .live .on .in, .live .on .late { opacity: 1; transform: none; transition: opacity .2s, transform .3s; transition-delay: calc(.35s + var(--i, 7) * 110ms); }
+
+  .live[data-at='4'] .sun { opacity: 0; } .live .sky, .live .shade, .live .glow, .live .moon, .live .lamp { transition: opacity .9s; }
+  .live .sun { width: 74px; height: 74px; margin-left: -37px; transition: transform .9s cubic-bezier(.4, 0, .3, 1), opacity .6s; transform: translate3d(-40vw, 22rem, 0); }
+  .live[data-at='1'] .sun { transform: translate3d(30vw, 11rem, 0) scale(.9); } .live[data-at='2'] .sun { transform: translate3d(34vw, 1rem, 0) scale(1.15); } .live[data-at='3'] .sun { transform: translate3d(38vw, 13rem, 0) scale(1.3); } .live[data-at='4'] .sun { transform: translate3d(42vw, 34rem, 0); }
+  .live[data-at='2'] .s2, .live[data-at='3'] .s3, .live[data-at='4'] .s4 { opacity: 1; }
+  .live[data-at='3'] .gold { opacity: .2; } .live[data-at='4'] .dark { opacity: .5; } .live[data-at='4'] .moon, .live[data-at='4'] .lamp { opacity: 1; } .live[data-at='4'] .glow { opacity: .85; } .live[data-at='3'] .glow { opacity: .2; }
+  .live .moon { z-index: 1; top: 1.5rem; right: 1.5rem; }
+  .live .blind { transform: none; transition: transform .9s cubic-bezier(.5, 0, .3, 1); }
+  .live[data-at='1'] .blind { transition-delay: .25s; } .live[data-at='1'] .blind, .live[data-at='2'] .blind, .live[data-at='3'] .blind { transform: translate3d(0, -92%, 0); }
+  .live[data-at='4'] .blind { transform: translate3d(0, -34%, 0); transition-delay: 1.6s; }
+
+  @media (max-width: 22rem) {
+    .live :global(.phone) { --pw: 172px; } .live article > :global(.phone) { right: .5rem; } .m4 .ph-rows span { white-space: normal; }
+    .live .prop { left: .5rem; } .live .goods { width: 7.75rem; } .live .client { width: 7.75rem; height: 11.875rem; }
+    .live .drawer { width: 7.75rem; padding: .375rem; } .live .cash { padding: .25rem; } .live .notes { width: 2.875rem; } .drawer b { font-size: 1.25rem; }
+  }
+  @media (min-width: 64rem) {
+    .live .facade { left: auto; right: var(--right); width: 46rem; width: min(46rem, calc(100vw - var(--right) - var(--left) - 25rem)); margin: 0; height: calc(100% - 9rem); max-height: 36rem; }
+    .live .rack svg { height: 72%; margin-bottom: 9px; }
+    .live .counter { height: 7rem; } .live .opening { bottom: 5rem; top: 5rem; } .live .roof { height: 4.75rem; }
+    .live .text { top: 18%; left: var(--left); right: auto; width: 23rem; }
+    .live .hour { font-size: 5rem; } .live .text h2 { font-size: 2.125rem; margin-bottom: .75rem; }
+    .live .text > p:last-child { font-size: 1.125rem; }
+    .live article > :global(.phone) { right: calc(var(--right) + 3.5rem); bottom: 2rem; }
+    .live .prop { left: auto; right: calc(var(--right) + 22rem); bottom: 6.75rem; }
+    .live .goods { width: 21rem; max-width: none; bottom: 9.25rem; } .live .goods svg { height: 104px; }
+    .live .client { width: 13rem; height: 20rem; bottom: 9.25rem; }
+    .live .drawer { width: 17rem; padding: 1rem; font-size: 1rem; bottom: 6rem; } .drawer b { font-size: 1.75rem; } .live .cash { height: 7.5rem; padding: .75rem 1.25rem; } .live .notes { width: 5.5rem; } .live .coins { width: 2.75rem; } .live .coins i { height: 20px; } .live .coins.small { width: 2rem; } .live .coins.small i { height: 16px; }
+    .live .lamp { left: auto; right: calc(var(--right) + 34rem); bottom: calc(min(36rem, 100% - 9rem) - 2rem); }
+    .live[data-at='1'] .sun { transform: translate3d(-30vw, 3rem, 0); } .live[data-at='2'] .sun { transform: translate3d(-12vw, 1.5rem, 0) scale(1.2); } .live[data-at='3'] .sun { transform: translate3d(-14vw, 24rem, 0) scale(1.6); } .live[data-at='4'] .sun { transform: translate3d(-10vw, 60rem, 0); }
+    .live .moon { right: auto; left: 34%; top: 3rem; width: 64px; height: 64px; }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .live article > :global(.phone) { right: 14%; } .live .prop { left: 14%; } }
+</style>

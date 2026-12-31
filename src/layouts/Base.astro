@@ -1,10 +1,13 @@
 ---
 import '../styles/global.css';
+import Auvent from '../components/Auvent.astro';
+import Rideau from '../components/Rideau.astro';
 import Logo from '../components/Logo.astro';
 import { SITE, domainReady, siteUrl } from '../config';
 
 interface Props { title: string; description?: string; home?: boolean }
 const { title, description = SITE.description, home = false } = Astro.props;
+const links = [['gestes', 'Comment ça marche'], ['prix', 'Le prix'], ['questions', 'Les questions'], ['contact', 'Nous écrire']];
 const canonical = siteUrl && new URL(Astro.url.pathname, siteUrl).href;
 ---
 <!doctype html>
@@ -32,23 +35,38 @@ const canonical = siteUrl && new URL(Astro.url.pathname, siteUrl).href;
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/paytone-one.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Avant l'affichage : la vente d'essai remplace le ticket d'exemple sans faire sauter la page. */}
+    <script is:inline>
+      if ('noModule' in document.createElement('script') && 'IntersectionObserver' in window && 'replaceChildren' in document) {
+        document.documentElement.classList.add('js');
+        if (Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
-    <div class="awning" aria-hidden="true"></div>
-    <header class="wrap top">
-      {home ? <Logo class="logo" /> : <a href="/" aria-label="ETAL, retour à l'accueil"><Logo class="logo" /></a>}
-      {home && <a class="top-link" href="#contact">Contact</a>}
-    </header>
-    <main id="contenu"><slot /></main>
-    <footer>
-      <div class="wrap foot">
-        <p>ETAL, un produit {SITE.company}</p>
-        <nav aria-label="Informations légales">
-          <a href="/mentions-legales/">Mentions légales</a>
-          <a href="/confidentialite/">Confidentialité</a>
+    <header id="haut">
+      <div class="wrap top">
+        <a class="home" href="/" aria-label="ETAL, accueil"><Logo class="logo" /></a>
+        <nav aria-label="Sections de la page">
+          {links.map(([id, label]) => <a href={`${home ? '' : '/'}#${id}`}>{label}</a>)}
         </nav>
+        <a class="login" href={SITE.appUrl}>Se connecter</a>
       </div>
-    </footer>
+      {home ? <Auvent /> : <div class="awning small" aria-hidden="true"></div>}
+    </header>
+    <main id="contenu" tabindex="-1"><slot /></main>
+    {home ? <Rideau /> : (
+      <footer>
+        <div class="wrap foot">
+          <p>ETAL, un produit {SITE.company}</p>
+          <nav aria-label="Informations légales">
+            <a href="/mentions-legales/">Mentions légales</a>
+            <a href="/confidentialite/">Confidentialité</a>
+          </nav>
+        </div>
+      </footer>
+    )}
   </body>
 </html>

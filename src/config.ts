@@ -7,6 +7,8 @@ export const SITE = {
 
   /** Sans https:// ni barre oblique. Exemple : exemple.com */
   domain: '[DOMAINE À COMPLÉTER]',
+  /** Adresse actuelle de l'app. Deviendra https://app.[DOMAINE]. */
+  appUrl: 'https://boutik-orcin.vercel.app',
   price: '[PRIX À COMPLÉTER]',
 
   /** Format international, avec les espaces à afficher. */

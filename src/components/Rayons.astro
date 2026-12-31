@@ -1,0 +1,117 @@
+---
+const shelves = [
+  [['vente', 'Vente', 'Au comptant ou à crédit.'], ['ticket', 'Ticket', 'À l’écran, ou imprimé en 58 mm avec une imprimante compatible.'], ['stock', 'Stock', 'Alerte quand un produit baisse, et réapprovision\u00ADnement.'], ['caisse', 'Caisse', 'Entrées et sorties, avec le motif.']],
+  [['credits', 'Crédits', 'Qui te doit, combien, et ses rembourse\u00ADments.'], ['historique', 'Historique', 'Tes ventes, jour par jour.'], ['securite', 'Sécurité', 'Un code secret pour la boutique, un code PIN pour les réglages.']],
+];
+---
+<section id="rayons">
+  <h2 class="lane">Ce que tu as dans ETAL</h2>
+  {shelves.map((items) => (
+    <ul class={`lane n${items.length}`}>
+      {items.map(([id, name, text], i) => (
+        <li class="thing" style={`--i:${i}`}>
+          <div class="obj">
+            <svg viewBox="0 0 136 128" aria-hidden="true">
+              {id === 'vente' && <Fragment>
+                <path fill="none" stroke="#B97A00" stroke-width="6" d="M34 74C34 26 102 26 102 74" />
+                <svg class="a-fall" x="43" y="22" width="50" height="60"><use href="#p-riz" /></svg>
+                <path fill="#FFC02E" d="M20 70h96l-11 58H31Z" /><path fill="#E5A313" d="M16 66h104v10H16Z" /><path stroke="#D99A0C" stroke-width="4" d="M44 84l4 36M68 84v36M92 84l-4 36" />
+              </Fragment>}
+              {id === 'ticket' && <Fragment>
+                <clipPath id="c-ticket"><path d="M0 0h136v90H0Z" /></clipPath>
+                <g clip-path="url(#c-ticket)"><g class="a-roll"><path fill="#fff" stroke="#C9D2CD" stroke-width="1.5" d="M40 96V14l7 6 7-6 7 6 7-6 7 6 7-6 7 6 7-6v82Z" /><path stroke="#52635B" stroke-width="4" stroke-linecap="round" d="M50 34h20M82 34h5M50 47h14M82 47h5M50 60h18M82 60h5" /><path stroke="#0E5A3C" stroke-width="6" stroke-linecap="round" d="M50 75h37" /></g></g>
+                <rect x="24" y="82" width="88" height="46" rx="10" fill="#0B1510" /><rect x="34" y="86" width="68" height="5" rx="2.5" fill="#3A4C44" /><rect x="86" y="106" width="16" height="9" rx="4.5" fill="#FFC02E" />
+              </Fragment>}
+              {id === 'stock' && <Fragment>
+                <path fill="#A8773C" d="M24 62h88v20H24Z" />
+                <g fill="#17764F"><path class="a-take" style="--d:.1s" d="M32 40h20v40H32Z" /><path class="a-take" style="--d:.4s" d="M58 40h20v40H58Z" /><path d="M84 40h20v40H84Z" /></g><path fill="#FFC02E" d="M84 50h20v12H84Z" />
+                <path fill="#D9A866" d="M22 72h92v56H22Z" /><path fill="#C48F4C" d="M22 72h92v9H22Z" /><path fill="#EBCB9B" d="M58 72h20v22H58Z" />
+              </Fragment>}
+              {id === 'caisse' && <Fragment>
+                <path fill="#17764F" d="M36 14h64q6 0 6 6v28H30V20q0-6 6-6Z" /><path fill="#DDF3E6" d="M42 23h52v16H42Z" />
+                <path fill="#0E5A3C" d="M18 46h100v82H18Z" /><g fill="#BFE3CF"><circle cx="40" cy="60" r="4" /><circle cx="54" cy="60" r="4" /><circle cx="68" cy="60" r="4" /><circle cx="82" cy="60" r="4" /><circle cx="96" cy="60" r="4" /></g>
+                <path fill="#062418" d="M26 74h84v48H26Z" /><g fill="#FFD25E" stroke="#C98A08" stroke-width="2"><ellipse cx="46" cy="86" rx="12" ry="5" /><ellipse cx="74" cy="86" rx="12" ry="5" /></g><path fill="#BFE3CF" d="M90 80h14v12H90Z" />
+                <g class="a-drawer"><path fill="#1C8A5D" d="M24 74h88v26H24Z" /><rect x="54" y="84" width="28" height="7" rx="3.5" fill="#FFC02E" /></g>
+              </Fragment>}
+              {id === 'credits' && <Fragment>
+                <rect x="20" y="16" width="96" height="112" rx="10" fill="#fff" stroke="#C9D2CD" stroke-width="1.5" /><path fill="#3D5A8C" d="M30 16h76q10 0 10 10v18H20V26q0-10 10-10Z" />
+                <text x="68" y="36" class="t w">Fatou</text><text x="68" y="76" class="t big a-old">2 250</text><text x="68" y="76" class="t big a-new">1 250</text>
+                <g class="a-paid"><rect x="30" y="92" width="76" height="25" rx="7" fill="#FFC02E" /><text x="68" y="110" class="t">− 1 000</text></g>
+              </Fragment>}
+              {id === 'historique' && <Fragment>
+                <path fill="#C9D2CD" d="M24 34h88v94H24Z" />
+                {[30, 29, 28].map((d, k) => <g class={k ? `a-page p${k}` : undefined}><path fill="#fff" stroke="#DDE5E1" stroke-width="1.5" d="M22 40h92v84H22Z" /><text x="68" y="98" class="t day">{d}</text></g>)}
+                <path fill="#0E5A3C" d="M30 20h76q8 0 8 8v18H22V28q0-8 8-8Z" /><path stroke="#0B1510" stroke-width="6" stroke-linecap="round" d="M46 14v16M90 14v16" />
+              </Fragment>}
+              {id === 'securite' && <Fragment>
+                <path class="a-lock" fill="none" stroke="#52635B" stroke-width="12" d="M44 78V46a24 24 0 0 1 48 0v32" />
+                <rect x="28" y="66" width="80" height="62" rx="12" fill="#FFC02E" /><path fill="#E5A313" d="M94 66h2q12 0 12 12v38q0 12-12 12h-8q6-30 6-62Z" /><circle cx="68" cy="92" r="8" fill="#0B1510" /><path stroke="#0B1510" stroke-width="7" stroke-linecap="round" d="M68 94v14" />
+              </Fragment>}
+            </svg>
+            {id === 'stock' && <span class="low" aria-hidden="true">Stock bas</span>}
+            <button type="button" class="motion-only" aria-label={`Revoir le mouvement : ${name}`}></button>
+          </div>
+          <div class="label"><h3>{name}</h3><p>{text}</p></div>
+        </li>
+      ))}
+    </ul>
+  ))}
+</section>
+
+<script>
+  import { moving, whenSeen } from '../lib/motion';
+  const things = document.querySelectorAll<HTMLElement>('.thing');
+  if (moving()) things.forEach((thing) => {
+    whenSeen(thing.querySelector('.obj')!, .8, () => thing.classList.add('go'));
+    thing.querySelector('button')!.addEventListener('click', () => {
+      thing.classList.remove('go');
+      thing.classList.add('rewind');
+      void thing.offsetWidth;
+      thing.classList.remove('rewind');
+      thing.classList.add('go', 'touched');
+    });
+  });
+</script>
+
+<style>
+  section { background: #FBF5E6; padding-block: 4rem; }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-row-gap: 2.5rem; margin-top: 2.5rem; }
+  li { position: relative; display: flex; flex-direction: column; align-items: center; }
+  li:nth-child(3):last-child { grid-column: 1 / -1; }
+  .obj { position: relative; z-index: 1; width: 136px; }
+  .obj svg { width: 136px; height: 128px; overflow: visible; } .obj svg svg { width: 50px; height: 60px; }
+  .obj button { position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* La planche passe sous les objets, sans trou entre eux. */
+  .label { position: relative; flex: 1; width: 100%; padding: 26px .25rem 0; text-align: center; overflow-wrap: break-word; }
+  .label::before { content: ''; position: absolute; top: 0; left: -1px; right: -1px; height: 14px; background: var(--green); border-top: 3px solid #2B8259; }
+  h3 { display: inline-block; padding: .25rem .75rem; border-radius: 6px; background: var(--yellow); font: 400 1.25rem/1.2 var(--title); }
+  .label p { margin: .5rem auto 0; max-width: 17rem; font-size: 1rem; line-height: 1.45; }
+  .low { position: absolute; right: -14px; top: 6px; padding: .125rem .5rem; border-radius: 6px; background: #855000; color: #fff; font-size: .875rem; font-weight: 700; line-height: 1.5; }
+  .t { text-anchor: middle; font: 700 16px 'Inter', sans-serif; fill: #10201A; } .w { fill: #fff; } .big { font-size: 24px; font-weight: 800; } .day { font: 400 44px var(--title); }
+  .a-take, .a-old, .a-page { opacity: 0; }
+  @media (min-width: 48rem) {
+    section { padding-block: 5.5rem; }
+    ul { grid-template-columns: repeat(4, 1fr); margin-top: 3rem; } .n3 { grid-template-columns: repeat(3, 1fr); } li:nth-child(3):last-child { grid-column: auto; }
+  }
+  @media (min-width: 64rem) { .obj, .obj svg { width: 160px; } .obj svg { height: 151px; } .obj svg svg { width: 50px; height: 60px; } }
+
+  /* Avant l'arrivée, chaque mouvement attend sur sa première image. */
+  :global(.motion) [class*='a-'] { animation-duration: .7s; animation-fill-mode: both; animation-play-state: paused; animation-delay: calc(var(--i) * 120ms + var(--d, 0s)); transform-box: fill-box; }
+  :global(.motion) .touched [class*='a-'] { animation-delay: var(--d, 0s); }
+  :global(.motion) .go [class*='a-'] { animation-play-state: running; }
+  :global(.motion) .rewind [class*='a-'] { animation-name: none !important; }
+  :global(.motion) .a-fall { animation-name: fall; } :global(.motion) .a-roll { animation-name: roll; animation-duration: .9s; animation-timing-function: steps(14); } :global(.motion) .a-take { animation-name: take; animation-duration: .4s; }
+  :global(.motion) .low { animation: pop .35s .9s cubic-bezier(.3, 1.6, .5, 1) both paused; } :global(.motion) .go .low { animation-play-state: running; } :global(.motion) .rewind .low { animation-name: none; }
+  :global(.motion) .a-drawer { animation-name: drawer; animation-duration: .9s; } :global(.motion) .a-old { --d: .45s; animation-name: old; animation-duration: .3s; } :global(.motion) .a-new { --d: .6s; animation-name: fresh; animation-duration: .35s; } :global(.motion) .a-paid { animation-name: paid; animation-duration: .45s; }
+  :global(.motion) .a-page { animation-name: page; animation-duration: .4s; transform-origin: top; } .p2 { --d: .1s; } .p1 { --d: .55s; } :global(.motion) .a-lock { animation-name: lock; animation-duration: .6s; }
+  @keyframes fall { from { opacity: 0; transform: translate(0, -56px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 55% { opacity: 1; transform: none; animation-timing-function: ease-out; } 75% { transform: translate(0, -8px); animation-timing-function: ease-in; } to { transform: none; } }
+  @keyframes roll { from { transform: translate(0, 80px); } }
+  @keyframes take { from { opacity: 1; } to { opacity: 0; transform: translate(0, -34px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.5); } }
+  @keyframes drawer { 0%, 100% { transform: none; } 32%, 62% { transform: translate(0, 22px); } 42% { transform: translate(0, 20px); } }
+  @keyframes old { from { opacity: 1; } to { opacity: 0; transform: translate(0, -12px); } }
+  @keyframes fresh { from { opacity: 0; transform: translate(0, 12px); } }
+  @keyframes paid { from { opacity: 0; transform: translate(26px, 0); } }
+  @keyframes page { from { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: scaleY(.05); } }
+  @keyframes lock { from { transform: translate(0, -16px); animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 60% { transform: translate(0, 2px); } 80% { transform: translate(0, -2px); } to { transform: none; } }
+</style>

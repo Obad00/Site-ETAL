@@ -1,0 +1,57 @@
+---
+import WhatsAppButton from './WhatsAppButton.astro';
+import { SITE } from '../config';
+---
+<section id="prix">
+  <div class="lane grid">
+    <div class="rail">
+      <div class="hang" id="tag">
+        {/* Décor : les deux textes sont écrits à côté. */}
+        <div class="card" aria-hidden="true">
+          <div class="face"><span>ETAL</span><b>{SITE.price}</b></div>
+          <div class="face back"><b>On crée ta boutique. On t’aide à installer ETAL.</b></div>
+        </div>
+        <button type="button" class="js-only" aria-pressed="false" aria-label="Retourner l’étiquette"></button>
+      </div>
+    </div>
+    <div class="text">
+      <h2>Un prix simple</h2>
+      <p class="price">{SITE.price}</p>
+      <p>On crée ta boutique. On t’aide à installer ETAL.</p>
+      <p>Écris-nous, on t’explique tout avant de commencer.</p>
+      <WhatsAppButton text="Bonjour, je veux connaître le prix d’ETAL." class="yellow">Demander sur WhatsApp</WhatsAppButton>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { moving, whenSeen } from '../lib/motion';
+  const tag = document.querySelector<HTMLElement>('#tag')!, button = tag.querySelector('button')!;
+  button.addEventListener('click', () => button.setAttribute('aria-pressed', String(tag.classList.toggle('turned'))));
+  if (moving()) { tag.classList.add('wait'); whenSeen(tag.parentElement!, .4, () => { tag.classList.remove('wait'); tag.classList.add('set'); }); }
+</script>
+
+<style>
+  section { background: var(--green-dark); color: #fff; padding-block: 4rem; }
+  .grid { display: grid; gap: 2.5rem; }
+  .rail { position: relative; padding-bottom: 14px; }
+  .rail::after { content: ''; position: absolute; left: -1rem; right: -1rem; bottom: 0; height: 18px; background: #17694A; border-top: 4px solid #2F9A69; border-radius: 4px; }
+  .hang { position: relative; z-index: 1; -webkit-perspective: 1400px; perspective: 1400px; }
+  .card { position: relative; height: 15rem; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+  :global(.motion) .card { transition: transform .65s cubic-bezier(.4, 1.25, .5, 1); }
+  .turned .card { transform: rotateY(180deg); }
+  .face { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .5rem; padding: 1.5rem 1.5rem 1.5rem 4.25rem; border-radius: 18px; color: var(--ink); background: radial-gradient(circle at 2.25rem 50%, var(--green-dark) 13px, #C98A08 13px 17px, #0000 17.5px), var(--yellow); -webkit-backface-visibility: hidden; backface-visibility: hidden; font: 400 clamp(1.75rem, 8vw, 3.75rem)/1.08 var(--title); }
+  .face b { font-weight: 400; } .face span { font-size: 1.25rem; }
+  .back { transform: rotateY(180deg); background: radial-gradient(circle at 2.25rem 50%, var(--green-dark) 13px, #B9C4BE 13px 17px, #0000 17.5px), #fff; font-size: clamp(1.375rem, 6vw, 2.75rem); }
+  button { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; border-radius: 18px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; border-radius: 18px; }
+  .text { display: grid; gap: .875rem; align-content: center; justify-items: start; }
+  .price { font-size: 1.25rem; font-weight: 700; color: var(--yellow); }
+  .text :global(.button) { margin-top: .5rem; }
+  .text :global(:focus-visible) { outline-color: #fff; }
+  @media (min-width: 48rem) { section { padding-block: 6rem; } .card { height: 22rem; } .face { padding-left: 6rem; background-image: radial-gradient(circle at 3.25rem 50%, var(--green-dark) 18px, #C98A08 18px 23px, #0000 23.5px); } .back { background-image: radial-gradient(circle at 3.25rem 50%, var(--green-dark) 18px, #B9C4BE 18px 23px, #0000 23.5px); } }
+  @media (min-width: 64rem) { .grid { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 4rem; } }
+  .wait { opacity: 0; }
+  :global(.motion) .set { animation: put .7s both; }
+  @keyframes put { from { opacity: 0; transform: translate3d(0, -70px, 0) rotate(-2deg); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 55% { opacity: 1; transform: none; animation-timing-function: ease-out; } 76% { transform: translate3d(0, -7px, 0); animation-timing-function: ease-in; } to { transform: none; } }
+</style>
