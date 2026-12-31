@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Auvent from '../components/Auvent.astro';
 import Rideau from '../components/Rideau.astro';
 import Logo from '../components/Logo.astro';
-import { SITE, domainReady, siteUrl } from '../config';
+import { SITE, siteUrl } from '../config';
 
 interface Props { title: string; description?: string; home?: boolean }
 const { title, description = SITE.description, home = false } = Astro.props;
@@ -18,8 +18,8 @@ const canonical = siteUrl && new URL(Astro.url.pathname, siteUrl).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0E5A3C" />
-    {/* Sans domaine définitif, Google ne doit rien garder. */}
-    {!domainReady && <meta name="robots" content="noindex" />}
+    {/* Réglage « indexed » : sans domaine définitif, Google ne doit rien garder. */}
+    {!SITE.indexed && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_SN" />
@@ -31,6 +31,8 @@ const canonical = siteUrl && new URL(Astro.url.pathname, siteUrl).href;
     {siteUrl && <meta property="og:image" content={`${siteUrl}/partage.png`} />}
     {siteUrl && <meta property="og:image:width" content="1200" />}
     {siteUrl && <meta property="og:image:height" content="630" />}
+    {siteUrl && <meta property="og:image:alt" content={`${SITE.name}. ${SITE.tagline}`} />}
+    {siteUrl && <meta name="twitter:card" content="summary_large_image" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -40,7 +42,11 @@ const canonical = siteUrl && new URL(Astro.url.pathname, siteUrl).href;
     <script is:inline>
       if ('noModule' in document.createElement('script') && 'IntersectionObserver' in window && 'replaceChildren' in document) {
         document.documentElement.classList.add('js');
-        if (Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+        if (Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('motion');
+          // Sécurité : après 2 secondes, le rideau d'arrivée disparaît même si son animation est bloquée.
+          setTimeout(function () { document.documentElement.classList.add('opened'); }, 2000);
+        }
       }
     </script>
   </head>

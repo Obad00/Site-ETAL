@@ -1,18 +1,18 @@
 // Tout ce qui peut changer est ici, et seulement ici.
 // `npm run ready` rappelle ce qui reste à compléter (domaine, vrai prix).
-export const NO_PRICE = 'Écris-nous pour le prix';
-
 export const SITE = {
   name: 'ETAL',
   tagline: 'Ta boutique, bien tenue.',
   description: 'Ventes, stock, caisse et crédits clients de ta boutique de quartier, depuis ton téléphone.',
 
-  /** Adresse du site, sans https:// ni barre oblique. Exemple : exemple.com. Vide : Google ne garde pas les pages. */
-  domain: '',
+  /** Adresse du site, sans https:// ni barre oblique. Sert à l'aperçu dans WhatsApp. */
+  domain: 'site-etal.vercel.app',
+  /** false : Google ne garde pas les pages. À passer à true avec le domaine définitif. */
+  indexed: false,
   /** Adresse actuelle de l'app. Changera avec le domaine définitif. */
   appUrl: 'https://boutik-orcin.vercel.app',
-  /** Le vrai prix remplacera cette phrase, sur l'étiquette et à côté. */
-  price: NO_PRICE,
+  /** Par exemple '5 000 F par mois'. Sans chiffre, l'étiquette dit « Écris-nous pour le prix ». */
+  price: '',
 
   /** Format international, avec les espaces à afficher. */
   phone: '+221 77 142 52 49',
@@ -37,8 +37,8 @@ export const SITE = {
   retention: 'Nous te l’indiquons par écrit avant de créer ta boutique.',
 };
 
-export const domainReady = SITE.domain !== '';
-export const siteUrl = domainReady ? `https://${SITE.domain}` : undefined;
+export const siteUrl = SITE.domain ? `https://${SITE.domain}` : undefined;
+export const hasPrice = /\d/.test(SITE.price);
 
 const digits = SITE.phone.replace(/\D/g, '');
 export const telUrl = `tel:+${digits}`;

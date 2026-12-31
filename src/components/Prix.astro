@@ -1,6 +1,7 @@
 ---
 import WhatsAppButton from './WhatsAppButton.astro';
-import { SITE } from '../config';
+import { SITE, hasPrice } from '../config';
+const price = hasPrice ? SITE.price : 'Écris-nous pour le prix';
 ---
 <section id="prix">
   <div class="lane grid">
@@ -8,7 +9,7 @@ import { SITE } from '../config';
       <div class="hang" id="tag">
         {/* Décor : les deux textes sont écrits à côté. */}
         <div class="card" aria-hidden="true">
-          <div class="face"><span>ETAL</span><b>{SITE.price}</b></div>
+          <div class="face"><span>ETAL</span><b>{price}</b></div>
           <div class="face back"><b>On crée ta boutique. On t’aide à installer ETAL.</b></div>
         </div>
         <button type="button" class="js-only" aria-pressed="false" aria-label="Retourner l’étiquette"></button>
@@ -16,9 +17,18 @@ import { SITE } from '../config';
     </div>
     <div class="text">
       <h2>Un prix simple</h2>
-      <p class="price">{SITE.price}</p>
-      <p>On crée ta boutique. On t’aide à installer ETAL.</p>
-      <p>Écris-nous, on t’explique tout avant de commencer.</p>
+      {hasPrice ? (
+        <Fragment>
+          <p class="price">{price}</p>
+          <p>On crée ta boutique. On t’aide à installer ETAL.</p>
+          <p>Écris-nous, on t’explique tout avant de commencer.</p>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <p class="sr">{price}</p>
+          <p>On crée ta boutique. On t’aide à installer ETAL. On t’explique tout avant de commencer.</p>
+        </Fragment>
+      )}
       <WhatsAppButton text="Bonjour, je veux connaître le prix d’ETAL." class="yellow">Demander sur WhatsApp</WhatsAppButton>
     </div>
   </div>

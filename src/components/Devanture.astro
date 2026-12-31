@@ -92,6 +92,7 @@ const lead = 'Note tes ventes, suis ton stock, ta caisse et les crédits de tes 
   const list = $('#cart'), empty = $('#empty'), amount = $('#total'), ticket = $('#ticket');
   let cart: Record<string, number> = {};
   let paid = false;
+  let printing = 0;
 
   // Tout est trouvé une fois pour toutes : rien à chercher au moment du toucher.
   const parts = PRODUCTS.map((p) => {
@@ -127,6 +128,8 @@ const lead = 'Note tes ventes, suis ton stock, ta caisse et les crédits de tes 
     paid = false;
     again.disabled = true;
     sale.classList.remove('paid');
+    clearTimeout(printing);
+    ticket.style.animation = '';
     parts.forEach(draw);
     total();
   }
@@ -182,6 +185,8 @@ const lead = 'Note tes ventes, suis ton stock, ta caisse et les crédits de tes 
     pay.disabled = true;
     again.disabled = false;
     sale.classList.add('paid');
+    // Sécurité : le ticket sort même si les animations sont bloquées.
+    printing = window.setTimeout(() => { ticket.style.animation = 'none'; }, 1500);
     return sum;
   }
 
@@ -367,6 +372,9 @@ const lead = 'Note tes ventes, suis ton stock, ta caisse et les crédits de tes 
     76% { transform: translate3d(0, -5px, 0); animation-timing-function: ease-in; }
     to { transform: none; }
   }
+  /* Sécurité posée par Base.astro après 2 secondes : ni rideau, ni produit invisible. */
+  :global(.opened) .shutter { display: none; }
+  :global(.opened) .shelf .item { animation: none; }
   :global(.motion) .tapped .add::after { animation: tap .45s ease-out; }
   @keyframes tap { from { opacity: .75; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
   :global(.motion) .paid .ticket { animation: print .9s steps(18) both; }
