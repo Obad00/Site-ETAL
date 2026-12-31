@@ -6,11 +6,15 @@ import { SITE, telUrl } from '../config';
   <div class="wrap legal">
     <h1>Mentions légales</h1>
     <h2>Éditeur du site</h2>
-    <p>{SITE.company}</p>
+    <p>{SITE.publisher}</p>
+    <p>Nom commercial : {SITE.tradeName} ({SITE.tradeNameShort})</p>
+    <p>{SITE.company} est le nom utilisé par {SITE.tradeName}.</p>
     <p>NINEA : {SITE.ninea}</p>
+    <p>RCCM : {SITE.rccm}</p>
     <p>Adresse : {SITE.address}</p>
-    <p>Téléphone : <a href={telUrl}>{SITE.phone}</a></p>
+    <p>Téléphone et WhatsApp : <a href={telUrl}>{SITE.phone}</a></p>
     <p>E-mail : <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    <p>Responsable de la publication : {SITE.director}</p>
     <h2>Hébergeur</h2>
     <p>{SITE.host}</p>
     <h2>Images</h2>

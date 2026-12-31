@@ -18,9 +18,16 @@ export const SITE = {
   /** Fichier vidéo dans public/, par exemple '/video.mp4'. Vide : la section n'existe pas. */
   video: '',
 
+  /** Nom utilisé au quotidien, affiché en pied de page. */
   company: 'SANKORA HAUSS',
-  ninea: '[NINEA]',
-  address: '[ADRESSE]',
+  /** Informations légales, affichées sur les deux pages légales. */
+  publisher: 'Adama DABO, entreprise individuelle',
+  tradeName: 'SANKORA YAYE HAUSSE GROUP',
+  tradeNameShort: 'SYH GROUP',
+  director: 'Adama DABO',
+  ninea: '013541950',
+  rccm: 'SN.DKR.2026.A.44908',
+  address: 'Ouakam Cité Batrain, Dakar, Sénégal',
   host: '[HÉBERGEUR]',
   retention: '[DURÉE À COMPLÉTER]',
 };

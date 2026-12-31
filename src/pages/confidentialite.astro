@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../config';
+import { SITE, telUrl } from '../config';
 ---
 <Base title={`Confidentialité — ${SITE.name}`} description="Ce que le site et l’application ETAL gardent, et qui peut le voir.">
   <div class="wrap legal">
     <h1>Confidentialité</h1>
     <p>Cette page dit ce que nous gardons, et qui peut le voir.</p>
+
+    <h2>Qui est responsable</h2>
+    <p>{SITE.publisher}. Nom commercial : {SITE.tradeName} ({SITE.tradeNameShort}).</p>
+    <p>Adresse : {SITE.address}</p>
 
     <h2>Sur ce site</h2>
     <p>Le site ne pose pas de cookie et ne mesure pas les visites. Le formulaire prépare un message : il n’est ni envoyé ni gardé par le site. C’est toi qui l’envoies, avec WhatsApp.</p>
@@ -34,6 +38,6 @@ import { SITE } from '../config';
     <p>{SITE.retention}</p>
 
     <h2>Tes demandes</h2>
-    <p>Pour voir, corriger ou faire supprimer des données, écris à <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    <p>Pour voir, corriger ou faire supprimer des données, écris à <a href={`mailto:${SITE.email}`}>{SITE.email}</a> ou appelle le <a href={telUrl}>{SITE.phone}</a>.</p>
   </div>
 </Base>
