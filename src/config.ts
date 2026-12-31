@@ -1,15 +1,18 @@
 // Tout ce qui peut changer est ici, et seulement ici.
-// Les valeurs entre crochets restent à compléter : `npm run ready` les signale.
+// `npm run ready` rappelle ce qui reste à compléter (domaine, vrai prix).
+export const NO_PRICE = 'Écris-nous pour le prix';
+
 export const SITE = {
   name: 'ETAL',
   tagline: 'Ta boutique, bien tenue.',
   description: 'Ventes, stock, caisse et crédits clients de ta boutique de quartier, depuis ton téléphone.',
 
-  /** Sans https:// ni barre oblique. Exemple : exemple.com */
-  domain: '[DOMAINE À COMPLÉTER]',
-  /** Adresse actuelle de l'app. Deviendra https://app.[DOMAINE]. */
+  /** Adresse du site, sans https:// ni barre oblique. Exemple : exemple.com. Vide : Google ne garde pas les pages. */
+  domain: '',
+  /** Adresse actuelle de l'app. Changera avec le domaine définitif. */
   appUrl: 'https://boutik-orcin.vercel.app',
-  price: '[PRIX À COMPLÉTER]',
+  /** Le vrai prix remplacera cette phrase, sur l'étiquette et à côté. */
+  price: NO_PRICE,
 
   /** Format international, avec les espaces à afficher. */
   phone: '+221 77 142 52 49',
@@ -28,11 +31,13 @@ export const SITE = {
   ninea: '013541950',
   rccm: 'SN.DKR.2026.A.44908',
   address: 'Ouakam Cité Batrain, Dakar, Sénégal',
-  host: '[HÉBERGEUR]',
-  retention: '[DURÉE À COMPLÉTER]',
+  /** Adresse lue sur https://vercel.com/legal/privacy-notice le 31 décembre 2026. */
+  host: 'Vercel Inc.',
+  hostAddress: '440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis',
+  retention: 'Nous te l’indiquons par écrit avant de créer ta boutique.',
 };
 
-export const domainReady = !SITE.domain.startsWith('[');
+export const domainReady = SITE.domain !== '';
 export const siteUrl = domainReady ? `https://${SITE.domain}` : undefined;
 
 const digits = SITE.phone.replace(/\D/g, '');

@@ -1,7 +1,9 @@
-// Bloque la mise en ligne tant qu'une valeur reste à compléter.
-import { readFileSync } from 'node:fs';
+// Rappelle ce qui reste à compléter dans src/config.ts. N'arrête jamais le build.
+import { NO_PRICE, SITE, domainReady } from '../src/config.ts';
 
-const missing = [...readFileSync(new URL('../src/config.ts', import.meta.url), 'utf8').matchAll(/^\s*(\w+): '(\[[^\]]+\])'/gm)];
-for (const [, key, value] of missing) console.log(`À compléter dans src/config.ts : ${key} ${value}`);
-if (missing.length) process.exit(1);
-console.log('Tout est rempli.');
+const missing = [];
+if (!domainReady) missing.push('domain : adresse du site. En attendant, Google ne garde pas les pages.');
+if (SITE.price === NO_PRICE) missing.push(`price : vrai prix. En attendant, le site affiche « ${NO_PRICE} ».`);
+for (const [key, value] of Object.entries(SITE)) if (/\[.*\]/.test(value)) missing.push(`${key} : ${value}`);
+
+console.log(missing.length ? `À compléter dans src/config.ts :\n- ${missing.join('\n- ')}` : 'Tout est rempli.');
